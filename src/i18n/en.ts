@@ -1,0 +1,27 @@
+export const en = {
+  home: {
+    title: 'Today',
+  },
+  water: {
+    title: 'Water',
+    progress: (totalMl: string, goalMl: string): string =>
+      `${totalMl} of ${goalMl} ml`,
+    emptyHint: 'No water logged yet. Tap a button to add your first glass.',
+    quickAddLabel: (amountMl: number): string => `+${amountMl} ml`,
+    quickAddAccessibilityLabel: (amountMl: number): string =>
+      `Add ${amountMl} millilitres of water`,
+    invalidAmount: 'Please enter an amount between 1 and 5,000 ml.',
+    added: (amountMl: number): string => `Added ${amountMl} ml`,
+    undo: 'Undo',
+    undoAccessibilityLabel: 'Undo last water entry',
+    reminderToggleLabel: 'Hourly water reminder',
+    reminderToggleHint: 'Shows an alert while the app is open.',
+    reminderTitle: 'Time for a glass of water?',
+    reminderMessage: 'A quick sip is just one tap away.',
+    reminderLog: (amountMl: number): string => `Log ${amountMl} ml`,
+    reminderDismiss: 'Not now',
+  },
+  errors: {
+    invalidAmountTitle: 'That amount is not valid',
+  },
+};
