@@ -1,97 +1,105 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# HealthTracker
 
-# Getting Started
+A simple, private daily health tracker for iOS and Android.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+> **Log fast. See progress. Keep your data yours.**
 
-## Step 1: Start Metro
+HealthTracker is for general wellness and does not provide medical advice. Talk to a healthcare professional about your
+health.
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+Product facts live in [`CONTEXT.md`](CONTEXT.md) and engineering rules in [`CLAUDE.md`](CLAUDE.md).
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+## Status
+
+Early development. Only the **water log** exists so far; steps, weight, sleep, mood, history, goals and settings are
+planned (see `CONTEXT.md`).
+
+| Feature            | State                                                                  |
+|--------------------|------------------------------------------------------------------------|
+| Water quick-add    | Done: 250 ml and 500 ml buttons, progress, 5 s undo                    |
+| Water reminder     | Done as an in-app alert (hourly, off by default, only while app is open) |
+| Persistence        | Not yet. Entries are kept in memory and reset when the app restarts    |
+| Custom amount, edit/delete, goals, history | Not started                            |
+
+Details and build order: [`docs/feature/water-log/breakdown.md`](docs/feature/water-log/breakdown.md).
+
+## Setup
+
+Complete the React Native [environment setup](https://reactnative.dev/docs/set-up-your-environment) first. Node 22.11
+or newer is required.
 
 ```sh
-# Using npm
-npm start
-
-# OR using Yarn
-yarn start
+npm install
 ```
 
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
-```
-
-### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+For iOS, install CocoaPods dependencies on first clone and after any native dependency change:
 
 ```sh
 bundle install
+bundle exec pod install --project-directory=ios
 ```
 
-Then, and every time you update your native dependencies, run:
+## Commands
 
 ```sh
-bundle exec pod install
+npm start          # Metro dev server
+npm run android    # build and run on Android emulator or device
+npm run ios        # build and run on iOS simulator or device
+npm run lint       # ESLint
+npm run typecheck  # tsc --noEmit
+npm test           # Jest
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+Before finishing any change, `lint`, `typecheck` and `test` must all pass.
+
+### Set the git identity for this repository
+
+`scripts/set-git-identity.js` sets `user.name` and `user.email` from a JSON file. It only changes this repository's
+local git config, never the global one.
 
 ```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
+cp scripts/git-identity.example.json scripts/git-identity.json   # then edit name and email
+node scripts/set-git-identity.js                                  # or pass a path to another .json file
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+`scripts/git-identity.json` is git-ignored so your details are never committed.
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+## Architecture
 
-## Step 3: Modify your app
+Feature-based layout. Logic lives in hooks and services; components only render.
 
-Now that you have successfully run the app, let's make changes!
+```
+App.tsx                      # providers and root screen
+src/
+├── screens/                 # compose features into screens (HomeScreen)
+├── features/
+│   └── entries/             # water logging
+│       ├── components/      # WaterCard, UndoSnackbar
+│       ├── hooks/           # useWaterLog, useWaterReminder
+│       ├── services/        # pure rules: validation, totals, progress
+│       ├── constants.ts
+│       ├── types.ts
+│       └── index.ts         # public API; other code imports only from here
+├── lib/                     # date, id, format helpers
+├── theme/                   # light and dark palettes
+└── i18n/                    # user-facing strings (English)
+```
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+Key rules:
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+- Measurements are stored in canonical units (water in ml); conversion happens only at display.
+- Each entry records a UTC timestamp, the local calendar date and the timezone, so travel and daylight saving do not
+  shift history.
+- A day is the device's local calendar day.
+- Water amounts outside 1 to 5,000 ml are rejected and not stored.
+- Health values are never logged.
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+## Differences from the target stack
 
-## Congratulations! :tada:
+`CLAUDE.md` targets Expo, SQLite, Zustand, zod and path aliases. The project is currently a bare React Native CLI
+template without them, so persistence is in memory and imports are relative. Moving to the target stack is a separate
+decision.
 
-You've successfully run and modified your React Native App. :partying_face:
+## Privacy
 
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+All data stays on the device. There is no account, backend, analytics or third-party SDK.
