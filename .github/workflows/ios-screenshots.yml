@@ -1,0 +1,104 @@
+name: iOS screenshots
+
+# Builds the app for the iOS Simulator on a macOS runner (no signing, no Apple
+# account), boots a simulator and uploads light and dark screenshots of the first
+# screen as a downloadable artifact. Free for public repositories.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SCHEME: healthTracker
+  WORKSPACE: ios/healthTracker.xcworkspace
+  DERIVED_DATA: build
+  SCREENSHOT_DIR: screenshots
+  # Time for the app to launch and render before taking a screenshot.
+  RENDER_WAIT_SECONDS: 10
+
+jobs:
+  screenshots:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      # package-lock.json is not committed yet; switch to `npm ci` once it is.
+      - name: Install JavaScript dependencies
+        run: npm install
+
+      - name: Install CocoaPods dependencies
+        working-directory: ios
+        run: bundle exec pod install
+
+      - name: Pick an iPhone simulator
+        id: simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j \
+            | jq -r '[.devices[] | .[] | select(.name | startswith("iPhone"))][0].udid')
+          if [ -z "$UDID" ] || [ "$UDID" = "null" ]; then
+            echo "No available iPhone simulator found." >&2
+            exit 1
+          fi
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+
+      - name: Build for the simulator (Release, unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -workspace "$WORKSPACE" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -destination "id=${{ steps.simulator.outputs.udid }}" \
+            -derivedDataPath "$DERIVED_DATA" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Boot the simulator
+        run: |
+          xcrun simctl boot "${{ steps.simulator.outputs.udid }}"
+          xcrun simctl bootstatus "${{ steps.simulator.outputs.udid }}" -b
+
+      - name: Install and launch the app
+        id: app
+        run: |
+          APP_PATH="$DERIVED_DATA/Build/Products/Release-iphonesimulator/$SCHEME.app"
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP_PATH/Info.plist")
+          xcrun simctl install "${{ steps.simulator.outputs.udid }}" "$APP_PATH"
+          echo "bundle_id=$BUNDLE_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Take light and dark screenshots
+        run: |
+          UDID="${{ steps.simulator.outputs.udid }}"
+          BUNDLE_ID="${{ steps.app.outputs.bundle_id }}"
+          mkdir -p "$SCREENSHOT_DIR"
+          for APPEARANCE in light dark; do
+            xcrun simctl ui "$UDID" appearance "$APPEARANCE"
+            xcrun simctl terminate "$UDID" "$BUNDLE_ID" || true
+            xcrun simctl launch "$UDID" "$BUNDLE_ID"
+            sleep "$RENDER_WAIT_SECONDS"
+            xcrun simctl io "$UDID" screenshot "$SCREENSHOT_DIR/home-$APPEARANCE.png"
+          done
+
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-screenshots
+          path: ${{ env.SCREENSHOT_DIR }}
+          if-no-files-found: error
