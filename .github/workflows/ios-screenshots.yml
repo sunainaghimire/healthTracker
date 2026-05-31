@@ -3,10 +3,16 @@ name: iOS screenshots
 # Builds the app for the iOS Simulator on a macOS runner (no signing, no Apple
 # account), boots a simulator and uploads light and dark screenshots of the first
 # screen as a downloadable artifact. Free for public repositories.
+#
+# Toggles: set these under Settings > Secrets and variables > Actions > Variables.
+#   IOS_ENABLED_MAIN     'false' turns it off for pushes to main (default: on)
+#   IOS_ENABLED_FEATURE  'true' turns it on for every other branch (default: off,
+#                        because macOS builds are slow and use more free minutes)
+# Manual runs (Run workflow) ignore the toggles.
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: ['**']
 
 permissions:
   contents: read
@@ -24,7 +30,33 @@ env:
   RENDER_WAIT_SECONDS: 10
 
 jobs:
+  gate:
+    name: Check branch toggle
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      enabled: ${{ steps.toggle.outputs.enabled }}
+    steps:
+      - id: toggle
+        env:
+          EVENT: ${{ github.event_name }}
+          BRANCH: ${{ github.ref_name }}
+          MAIN_ENABLED: ${{ vars.IOS_ENABLED_MAIN }}
+          FEATURE_ENABLED: ${{ vars.IOS_ENABLED_FEATURE }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            enabled=true
+          elif [ "$BRANCH" = "main" ]; then
+            if [ "$MAIN_ENABLED" = "false" ]; then enabled=false; else enabled=true; fi
+          else
+            if [ "$FEATURE_ENABLED" = "true" ]; then enabled=true; else enabled=false; fi
+          fi
+          echo "iOS screenshots enabled for '$BRANCH' ($EVENT): $enabled"
+          echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
+
   screenshots:
+    needs: gate
+    if: needs.gate.outputs.enabled == 'true'
     runs-on: macos-15
     timeout-minutes: 45
     steps:
@@ -33,14 +65,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
       - uses: ruby/setup-ruby@v1
         with:
           bundler-cache: true
 
-      # package-lock.json is not committed yet; switch to `npm ci` once it is.
       - name: Install JavaScript dependencies
-        run: npm install
+        run: npm ci
 
       - name: Install CocoaPods dependencies
         working-directory: ios
