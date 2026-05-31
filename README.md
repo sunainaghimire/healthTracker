@@ -94,6 +94,22 @@ Key rules:
 - Water amounts outside 1 to 5,000 ml are rejected and not stored.
 - Health values are never logged.
 
+## CI/CD
+
+Two GitHub Actions workflows run on every push. Each can be switched on or off separately for `main` and for all other
+(feature) branches with repository variables: Settings → Secrets and variables → Actions → Variables. Manual runs
+("Run workflow") ignore the toggles.
+
+| Workflow                          | What it does                                                    | Variable              | Default |
+|-----------------------------------|-----------------------------------------------------------------|-----------------------|---------|
+| `ci.yml`                          | Lint, typecheck, tests with coverage, `npm audit` (high severity) | `CI_ENABLED_MAIN`     | on; set `false` to turn off |
+|                                   |                                                                 | `CI_ENABLED_FEATURE`  | on; set `false` to turn off |
+| `ios-screenshots.yml`             | Builds the iOS simulator app on macOS and uploads screenshots   | `IOS_ENABLED_MAIN`    | on; set `false` to turn off |
+|                                   |                                                                 | `IOS_ENABLED_FEATURE` | off; set `true` to turn on  |
+
+There is no store deployment yet. The iOS screenshots artifact is the only delivery step. macOS runners are free for
+public repositories only.
+
 ## Differences from the target stack
 
 `CLAUDE.md` targets Expo, SQLite, Zustand, zod and path aliases. The project is currently a bare React Native CLI
