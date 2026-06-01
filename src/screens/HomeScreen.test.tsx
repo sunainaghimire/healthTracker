@@ -35,8 +35,25 @@ async function mount(
   return renderer;
 }
 
+type RenderedNode = ReactTestRenderer.ReactTestRendererNode;
+
+/** All visible text on screen. Reads children only, because list props contain circular elements. */
 function textOf(renderer: ReactTestRenderer.ReactTestRenderer): string {
-  return JSON.stringify(renderer.toJSON());
+  const parts: string[] = [];
+  const visit = (node: RenderedNode | RenderedNode[] | null): void => {
+    if (node === null) {
+      return;
+    }
+    if (Array.isArray(node)) {
+      node.forEach(visit);
+    } else if (typeof node === 'string') {
+      parts.push(node);
+    } else {
+      node.children?.forEach(visit);
+    }
+  };
+  visit(renderer.toJSON());
+  return parts.join(' ');
 }
 
 async function press(
@@ -167,6 +184,118 @@ describe('HomeScreen water quick-add', () => {
 
       expect(renderer.root.findByType(Modal).props.visible).toBe(false);
       expect(repository.entries).toHaveLength(0);
+    });
+  });
+
+  describe('editing entries', () => {
+    function todayAt(hour: number): Date {
+      const date = new Date();
+      date.setHours(hour, 0, 0, 0);
+      return date;
+    }
+
+    function seededRepository(): InMemoryWaterRepository {
+      return createInMemoryWaterRepository({
+        entries: [createWaterEntry(250, todayAt(8)), createWaterEntry(500, todayAt(9))],
+      });
+    }
+
+    function editRowLabels(renderer: ReactTestRenderer.ReactTestRenderer): string[] {
+      return renderer.root
+        .findAll(
+          node =>
+            typeof node.props.accessibilityLabel === 'string' &&
+            node.props.accessibilityLabel.startsWith('Edit ') &&
+            typeof node.props.onPress === 'function',
+        )
+        .map(node => node.props.accessibilityLabel as string);
+    }
+
+    async function openEdit(
+      renderer: ReactTestRenderer.ReactTestRenderer,
+      amountText: string,
+    ): Promise<void> {
+      const row = renderer.root.find(
+        node =>
+          typeof node.props.accessibilityLabel === 'string' &&
+          node.props.accessibilityLabel.startsWith(`Edit ${amountText} entry`) &&
+          typeof node.props.onPress === 'function',
+      );
+      await act(async () => row.props.onPress());
+    }
+
+    async function typeAmount(
+      renderer: ReactTestRenderer.ReactTestRenderer,
+      text: string,
+    ): Promise<void> {
+      const input = renderer.root.findByProps({ accessibilityLabel: 'Amount in millilitres' });
+      await act(async () => input.props.onChangeText(text));
+    }
+
+    it('lists today\'s entries, newest first', async () => {
+      const renderer = await mount(seededRepository());
+
+      expect(textOf(renderer)).toContain("Today's entries");
+      const labels = editRowLabels(renderer);
+      expect(labels).toHaveLength(2);
+      expect(labels[0]).toContain('500 ml');
+      expect(labels[1]).toContain('250 ml');
+    });
+
+    it('changes the amount of an entry and saves it', async () => {
+      const repository = seededRepository();
+      const renderer = await mount(repository);
+      await openEdit(renderer, '250 ml');
+      expect(renderer.root.findByProps({ accessibilityLabel: 'Amount in millilitres' }).props.value).toBe('250');
+
+      await typeAmount(renderer, '300');
+      await press(renderer, 'Save');
+
+      expect(textOf(renderer)).toContain('800 of 2,000 ml');
+      expect(repository.entries.map(entry => entry.value).sort()).toEqual([300, 500]);
+      expect(renderer.root.findByType(Modal).props.visible).toBe(false);
+    });
+
+    it('keeps the dialog open and explains when the new amount is out of range', async () => {
+      const repository = seededRepository();
+      const renderer = await mount(repository);
+      await openEdit(renderer, '250 ml');
+      await typeAmount(renderer, '9000');
+      await press(renderer, 'Save');
+
+      expect(textOf(renderer)).toContain('Please enter an amount between 1 and 5,000 ml.');
+      expect(renderer.root.findByType(Modal).props.visible).toBe(true);
+      expect(repository.entries.map(entry => entry.value)).toEqual([250, 500]);
+    });
+
+    it('deletes an entry from the edit dialog', async () => {
+      const repository = seededRepository();
+      const renderer = await mount(repository);
+      await openEdit(renderer, '500 ml');
+      await press(renderer, 'Delete');
+
+      expect(textOf(renderer)).toContain('250 of 2,000 ml');
+      expect(repository.entries.map(entry => entry.value)).toEqual([250]);
+      expect(renderer.root.findByType(Modal).props.visible).toBe(false);
+    });
+
+    it('tells the user when an entry could not be deleted and keeps it', async () => {
+      const repository = seededRepository();
+      const renderer = await mount(repository);
+      await openEdit(renderer, '500 ml');
+      repository.failWrites = true;
+      await press(renderer, 'Delete');
+
+      expect(alertSpy).toHaveBeenCalledWith('Could not save', 'That did not save. Please try again.');
+      expect(textOf(renderer)).toContain('750 of 2,000 ml');
+      expect(renderer.root.findByType(Modal).props.visible).toBe(true);
+    });
+
+    it('does not show a delete button when adding a custom amount', async () => {
+      const renderer = await mount(seededRepository());
+      await press(renderer, 'Add a custom amount of water');
+
+      expect(renderer.root.findAllByProps({ accessibilityLabel: 'Delete' })).toHaveLength(0);
     });
   });
 

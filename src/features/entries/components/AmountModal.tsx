@@ -14,7 +14,7 @@ import { useTheme } from '../../../theme/useTheme';
 
 const MIN_TOUCH_TARGET = 48;
 
-type Props = {
+export type AmountModalProps = {
   isVisible: boolean;
   title: string;
   /** Names the input for screen readers, for example "Amount in millilitres". */
@@ -24,6 +24,8 @@ type Props = {
   /** Returns an error message to show, or null when the value was accepted. */
   onSubmit: (text: string) => Promise<string | null>;
   onCancel: () => void;
+  /** When given, a Delete button is shown (editing an existing entry). */
+  onDelete?: () => void;
 };
 
 export function AmountModal({
@@ -34,7 +36,8 @@ export function AmountModal({
   initialText,
   onSubmit,
   onCancel,
-}: Props): React.JSX.Element {
+  onDelete,
+}: AmountModalProps): React.JSX.Element {
   const theme = useTheme();
   const [text, setText] = useState(initialText);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -80,6 +83,15 @@ export function AmountModal({
             </Text>
           )}
           <View style={styles.buttons}>
+            {onDelete !== undefined && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={en.entries.delete}
+                onPress={onDelete}
+                style={[styles.button, styles.outlinedButton, { borderColor: theme.track }]}>
+                <Text style={[styles.buttonText, { color: theme.text }]}>{en.entries.delete}</Text>
+              </Pressable>
+            )}
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={en.entries.cancel}

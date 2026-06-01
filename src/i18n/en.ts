@@ -25,10 +25,16 @@ export const en = {
     customTitle: 'Add water',
     amountInputLabel: 'Amount in millilitres',
     unitMl: 'ml',
+    amountMl: (amount: string): string => `${amount} ml`,
   },
   entries: {
     save: 'Save',
     cancel: 'Cancel',
+    delete: 'Delete',
+    editTitle: 'Edit entry',
+    sectionTitle: "Today's entries",
+    editAccessibilityLabel: (amount: string, time: string): string =>
+      `Edit ${amount} entry from ${time}`,
   },
   errors: {
     invalidAmountTitle: 'That amount is not valid',

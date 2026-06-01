@@ -1,72 +1,58 @@
 import { useCallback, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, StyleSheet, Text, View, type ListRenderItem } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenMessage } from '../components/ScreenMessage';
 import {
+  AmountModal,
   calculateProgress,
+  EntryRow,
+  getSaveFailureMessage,
   UndoSnackbar,
+  useWaterDialog,
   useWaterLog,
   useWaterReminder,
-  parseAmountInput,
   useWaterRepository,
   WATER_QUICK_ADD_AMOUNTS_ML,
-  AmountModal,
   WaterCard,
-  type AddWaterResult,
+  type SaveWaterResult,
+  type WaterEntry,
 } from '../features/entries';
 import { en } from '../i18n/en';
 import { useTheme } from '../theme/useTheme';
 
 const SCREEN_PADDING = 16;
+const ROW_GAP = 8;
 
-function getFailureMessage(result: AddWaterResult): string | null {
-  if (result.isSaved) {
-    return null;
-  }
-  return result.reason === 'out_of_range' ? en.water.invalidAmount : en.errors.saveFailed;
-}
-
-function showAddFailure(result: AddWaterResult): void {
+function showSaveFailure(result: SaveWaterResult): void {
   if (result.isSaved) {
     return;
   }
   const title =
     result.reason === 'out_of_range' ? en.errors.invalidAmountTitle : en.errors.saveFailedTitle;
-  Alert.alert(title, getFailureMessage(result) ?? '');
+  Alert.alert(title, getSaveFailureMessage(result) ?? '');
 }
+
+const keyExtractor = (entry: WaterEntry): string => entry.id;
 
 export function HomeScreen(): React.JSX.Element {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { state, todayTotalMl, undoableEntry, addWater, undoLastAdd, reload } = useWaterLog(
-    useWaterRepository(),
-  );
+  const waterLog = useWaterLog(useWaterRepository());
+  const { state, todayTotalMl, todayEntries, undoableEntry, addWater, undoLastAdd, reload } =
+    waterLog;
+  const { modalProps, openCustomAmount, openEdit } = useWaterDialog(waterLog);
   const [isReminderEnabled, setIsReminderEnabled] = useState(false);
-  const [isCustomAmountOpen, setIsCustomAmountOpen] = useState(false);
 
   const handleAddWater = useCallback(
-    async (amountMl: number): Promise<void> => showAddFailure(await addWater(amountMl)),
+    async (amountMl: number): Promise<void> => showSaveFailure(await addWater(amountMl)),
     [addWater],
   );
-
-  const submitCustomAmount = useCallback(
-    async (text: string): Promise<string | null> => {
-      const amountMl = parseAmountInput(text);
-      if (amountMl === null) {
-        return en.water.invalidAmount;
-      }
-      const result = await addWater(amountMl);
-      if (result.isSaved) {
-        setIsCustomAmountOpen(false);
-      }
-      return getFailureMessage(result);
-    },
-    [addWater],
-  );
-  const closeCustomAmount = useCallback((): void => setIsCustomAmountOpen(false), []);
-  const openCustomAmount = useCallback((): void => setIsCustomAmountOpen(true), []);
-
   useWaterReminder({ isEnabled: isReminderEnabled, onLogWater: handleAddWater });
+
+  const renderEntry = useCallback<ListRenderItem<WaterEntry>>(
+    ({ item }) => <EntryRow entry={item} onPress={openEdit} />,
+    [openEdit],
+  );
 
   if (state.status === 'loading') {
     return <ScreenMessage isBusy title={en.status.loading} />;
@@ -82,33 +68,43 @@ export function HomeScreen(): React.JSX.Element {
     );
   }
 
+  const header = (
+    <View style={styles.header}>
+      <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>
+        {en.home.title}
+      </Text>
+      <WaterCard
+        totalMl={todayTotalMl}
+        goalMl={state.goalMl}
+        progress={calculateProgress(todayTotalMl, state.goalMl)}
+        quickAddAmountsMl={WATER_QUICK_ADD_AMOUNTS_ML}
+        isReminderEnabled={isReminderEnabled}
+        onQuickAdd={handleAddWater}
+        onCustomAdd={openCustomAmount}
+        onToggleReminder={setIsReminderEnabled}
+      />
+      {todayEntries.length > 0 && (
+        <Text accessibilityRole="header" style={[styles.sectionTitle, { color: theme.text }]}>
+          {en.entries.sectionTitle}
+        </Text>
+      )}
+    </View>
+  );
+
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
-      <ScrollView
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + SCREEN_PADDING }]}>
-        <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>
-          {en.home.title}
-        </Text>
-        <WaterCard
-          totalMl={todayTotalMl}
-          goalMl={state.goalMl}
-          progress={calculateProgress(todayTotalMl, state.goalMl)}
-          quickAddAmountsMl={WATER_QUICK_ADD_AMOUNTS_ML}
-          isReminderEnabled={isReminderEnabled}
-          onQuickAdd={handleAddWater}
-          onCustomAdd={openCustomAmount}
-          onToggleReminder={setIsReminderEnabled}
-        />
-      </ScrollView>
-      <AmountModal
-        isVisible={isCustomAmountOpen}
-        title={en.water.customTitle}
-        inputLabel={en.water.amountInputLabel}
-        unitLabel={en.water.unitMl}
-        initialText=""
-        onSubmit={submitCustomAmount}
-        onCancel={closeCustomAmount}
+      <FlatList
+        data={todayEntries}
+        keyExtractor={keyExtractor}
+        renderItem={renderEntry}
+        ListHeaderComponent={header}
+        ItemSeparatorComponent={RowSeparator}
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: insets.top + SCREEN_PADDING, paddingBottom: insets.bottom + SCREEN_PADDING * 5 },
+        ]}
       />
+      <AmountModal {...modalProps} />
       {undoableEntry !== null && (
         <View style={[styles.snackbarSlot, { bottom: insets.bottom + SCREEN_PADDING }]}>
           <UndoSnackbar amountMl={undoableEntry.value} onUndo={undoLastAdd} />
@@ -118,10 +114,17 @@ export function HomeScreen(): React.JSX.Element {
   );
 }
 
+function RowSeparator(): React.JSX.Element {
+  return <View style={styles.rowSeparator} />;
+}
+
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { paddingHorizontal: SCREEN_PADDING, gap: SCREEN_PADDING },
+  content: { paddingHorizontal: SCREEN_PADDING },
+  header: { gap: SCREEN_PADDING, marginBottom: SCREEN_PADDING },
   title: { fontSize: 32, fontWeight: '700' },
+  sectionTitle: { fontSize: 20, fontWeight: '600' },
+  rowSeparator: { height: ROW_GAP },
   snackbarSlot: {
     position: 'absolute',
     left: SCREEN_PADDING,
