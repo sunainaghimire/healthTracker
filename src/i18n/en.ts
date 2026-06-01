@@ -20,6 +20,15 @@ export const en = {
     reminderMessage: 'A quick sip is just one tap away.',
     reminderLog: (amountMl: number): string => `Log ${amountMl} ml`,
     reminderDismiss: 'Not now',
+    customButton: 'Custom',
+    customAccessibilityLabel: 'Add a custom amount of water',
+    customTitle: 'Add water',
+    amountInputLabel: 'Amount in millilitres',
+    unitMl: 'ml',
+  },
+  entries: {
+    save: 'Save',
+    cancel: 'Cancel',
   },
   errors: {
     invalidAmountTitle: 'That amount is not valid',

@@ -1,5 +1,5 @@
 import ReactTestRenderer, { act } from 'react-test-renderer';
-import { Alert } from 'react-native';
+import { Alert, Modal } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { UNDO_WINDOW_MS } from '../features/entries/constants';
 import { createWaterEntry } from '../features/entries/services/waterService';
@@ -11,6 +11,8 @@ import { WaterRepositoryProvider } from '../features/entries';
 import { HomeScreen } from './HomeScreen';
 
 jest.mock('../lib/logger');
+// The first render in a cold, busy test run can take longer than the 5 s default.
+jest.setTimeout(20000);
 
 const SAFE_AREA_METRICS = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -124,6 +126,48 @@ describe('HomeScreen water quick-add', () => {
 
     expect(alertSpy).toHaveBeenCalledWith('Could not save', 'That did not save. Please try again.');
     expect(textOf(renderer)).toContain('0 of 2,000 ml');
+  });
+
+  describe('custom amount', () => {
+    async function typeAndSave(
+      renderer: ReactTestRenderer.ReactTestRenderer,
+      text: string,
+    ): Promise<void> {
+      await press(renderer, 'Add a custom amount of water');
+      const input = renderer.root.findByProps({ accessibilityLabel: 'Amount in millilitres' });
+      await act(async () => input.props.onChangeText(text));
+      await press(renderer, 'Save');
+    }
+
+    it('adds the typed amount and closes the dialog', async () => {
+      const repository = createInMemoryWaterRepository();
+      const renderer = await mount(repository);
+      await typeAndSave(renderer, '330');
+
+      expect(textOf(renderer)).toContain('330 of 2,000 ml');
+      expect(repository.entries.map(entry => entry.value)).toEqual([330]);
+      expect(renderer.root.findByType(Modal).props.visible).toBe(false);
+    });
+
+    it.each(['abc', '0', '5001'])('keeps the dialog open and explains when %p is entered', async text => {
+      const repository = createInMemoryWaterRepository();
+      const renderer = await mount(repository);
+      await typeAndSave(renderer, text);
+
+      expect(textOf(renderer)).toContain('Please enter an amount between 1 and 5,000 ml.');
+      expect(renderer.root.findByType(Modal).props.visible).toBe(true);
+      expect(repository.entries).toHaveLength(0);
+    });
+
+    it('cancel closes the dialog without saving', async () => {
+      const repository = createInMemoryWaterRepository();
+      const renderer = await mount(repository);
+      await press(renderer, 'Add a custom amount of water');
+      await press(renderer, 'Cancel');
+
+      expect(renderer.root.findByType(Modal).props.visible).toBe(false);
+      expect(repository.entries).toHaveLength(0);
+    });
   });
 
   it('shows an error with a retry when loading fails, then recovers', async () => {

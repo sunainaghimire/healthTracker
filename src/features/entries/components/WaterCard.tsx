@@ -14,6 +14,7 @@ type Props = {
   quickAddAmountsMl: readonly number[];
   isReminderEnabled: boolean;
   onQuickAdd: (amountMl: number) => void;
+  onCustomAdd: () => void;
   onToggleReminder: (isEnabled: boolean) => void;
 };
 
@@ -24,6 +25,7 @@ export function WaterCard({
   quickAddAmountsMl,
   isReminderEnabled,
   onQuickAdd,
+  onCustomAdd,
   onToggleReminder,
 }: Props): React.JSX.Element {
   const theme = useTheme();
@@ -65,6 +67,13 @@ export function WaterCard({
             </Text>
           </Pressable>
         ))}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={en.water.customAccessibilityLabel}
+          onPress={onCustomAdd}
+          style={[styles.button, styles.outlinedButton, { borderColor: theme.accent }]}>
+          <Text style={[styles.buttonText, { color: theme.text }]}>{en.water.customButton}</Text>
+        </Pressable>
       </View>
       <View style={styles.reminderRow}>
         <View style={styles.reminderText}>
@@ -100,6 +109,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  outlinedButton: { borderWidth: 2 },
   buttonText: { fontSize: 18, fontWeight: '600' },
   reminderRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   reminderText: { flex: 1 },

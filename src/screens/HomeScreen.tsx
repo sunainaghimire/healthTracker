@@ -7,8 +7,10 @@ import {
   UndoSnackbar,
   useWaterLog,
   useWaterReminder,
+  parseAmountInput,
   useWaterRepository,
   WATER_QUICK_ADD_AMOUNTS_ML,
+  AmountModal,
   WaterCard,
   type AddWaterResult,
 } from '../features/entries';
@@ -17,15 +19,20 @@ import { useTheme } from '../theme/useTheme';
 
 const SCREEN_PADDING = 16;
 
+function getFailureMessage(result: AddWaterResult): string | null {
+  if (result.isSaved) {
+    return null;
+  }
+  return result.reason === 'out_of_range' ? en.water.invalidAmount : en.errors.saveFailed;
+}
+
 function showAddFailure(result: AddWaterResult): void {
   if (result.isSaved) {
     return;
   }
-  if (result.reason === 'out_of_range') {
-    Alert.alert(en.errors.invalidAmountTitle, en.water.invalidAmount);
-  } else {
-    Alert.alert(en.errors.saveFailedTitle, en.errors.saveFailed);
-  }
+  const title =
+    result.reason === 'out_of_range' ? en.errors.invalidAmountTitle : en.errors.saveFailedTitle;
+  Alert.alert(title, getFailureMessage(result) ?? '');
 }
 
 export function HomeScreen(): React.JSX.Element {
@@ -35,11 +42,29 @@ export function HomeScreen(): React.JSX.Element {
     useWaterRepository(),
   );
   const [isReminderEnabled, setIsReminderEnabled] = useState(false);
+  const [isCustomAmountOpen, setIsCustomAmountOpen] = useState(false);
 
   const handleAddWater = useCallback(
     async (amountMl: number): Promise<void> => showAddFailure(await addWater(amountMl)),
     [addWater],
   );
+
+  const submitCustomAmount = useCallback(
+    async (text: string): Promise<string | null> => {
+      const amountMl = parseAmountInput(text);
+      if (amountMl === null) {
+        return en.water.invalidAmount;
+      }
+      const result = await addWater(amountMl);
+      if (result.isSaved) {
+        setIsCustomAmountOpen(false);
+      }
+      return getFailureMessage(result);
+    },
+    [addWater],
+  );
+  const closeCustomAmount = useCallback((): void => setIsCustomAmountOpen(false), []);
+  const openCustomAmount = useCallback((): void => setIsCustomAmountOpen(true), []);
 
   useWaterReminder({ isEnabled: isReminderEnabled, onLogWater: handleAddWater });
 
@@ -71,9 +96,19 @@ export function HomeScreen(): React.JSX.Element {
           quickAddAmountsMl={WATER_QUICK_ADD_AMOUNTS_ML}
           isReminderEnabled={isReminderEnabled}
           onQuickAdd={handleAddWater}
+          onCustomAdd={openCustomAmount}
           onToggleReminder={setIsReminderEnabled}
         />
       </ScrollView>
+      <AmountModal
+        isVisible={isCustomAmountOpen}
+        title={en.water.customTitle}
+        inputLabel={en.water.amountInputLabel}
+        unitLabel={en.water.unitMl}
+        initialText=""
+        onSubmit={submitCustomAmount}
+        onCancel={closeCustomAmount}
+      />
       {undoableEntry !== null && (
         <View style={[styles.snackbarSlot, { bottom: insets.bottom + SCREEN_PADDING }]}>
           <UndoSnackbar amountMl={undoableEntry.value} onUndo={undoLastAdd} />
