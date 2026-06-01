@@ -1,19 +1,32 @@
 import ReactTestRenderer, { act } from 'react-test-renderer';
+import { Alert } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { UNDO_WINDOW_MS } from '../features/entries/constants';
+import { createWaterEntry } from '../features/entries/services/waterService';
+import {
+  createInMemoryWaterRepository,
+  type InMemoryWaterRepository,
+} from '../features/entries/testing/inMemoryWaterRepository';
+import { WaterRepositoryProvider } from '../features/entries';
 import { HomeScreen } from './HomeScreen';
+
+jest.mock('../lib/logger');
 
 const SAFE_AREA_METRICS = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
   insets: { top: 0, left: 0, right: 0, bottom: 0 },
 };
 
-function mount(): ReactTestRenderer.ReactTestRenderer {
+async function mount(
+  repository: InMemoryWaterRepository = createInMemoryWaterRepository(),
+): Promise<ReactTestRenderer.ReactTestRenderer> {
   let renderer!: ReactTestRenderer.ReactTestRenderer;
-  act(() => {
+  await act(async () => {
     renderer = ReactTestRenderer.create(
       <SafeAreaProvider initialMetrics={SAFE_AREA_METRICS}>
-        <HomeScreen />
+        <WaterRepositoryProvider value={repository}>
+          <HomeScreen />
+        </WaterRepositoryProvider>
       </SafeAreaProvider>,
     );
   });
@@ -24,54 +37,105 @@ function textOf(renderer: ReactTestRenderer.ReactTestRenderer): string {
   return JSON.stringify(renderer.toJSON());
 }
 
-function press(
+async function press(
   renderer: ReactTestRenderer.ReactTestRenderer,
   accessibilityLabel: string,
-): void {
+): Promise<void> {
   const target = renderer.root.findByProps({ accessibilityLabel });
-  act(() => target.props.onPress());
+  await act(async () => {
+    await target.props.onPress();
+  });
 }
 
 describe('HomeScreen water quick-add', () => {
-  beforeEach(() => jest.useFakeTimers());
-  afterEach(() => jest.useRealTimers());
+  let alertSpy: jest.SpyInstance;
 
-  it('shows the empty state before anything is logged', () => {
-    const renderer = mount();
+  beforeEach(() => {
+    jest.useFakeTimers();
+    alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+    alertSpy.mockRestore();
+  });
+
+  it('shows the empty state before anything is logged', async () => {
+    const renderer = await mount();
     expect(textOf(renderer)).toContain('No water logged yet');
     expect(textOf(renderer)).toContain('0 of 2,000 ml');
   });
 
-  it('adds the tapped amount to today\'s total', () => {
-    const renderer = mount();
-    press(renderer, 'Add 250 millilitres of water');
-    press(renderer, 'Add 500 millilitres of water');
+  it('adds the tapped amount to today\'s total and saves it', async () => {
+    const repository = createInMemoryWaterRepository();
+    const renderer = await mount(repository);
+    await press(renderer, 'Add 250 millilitres of water');
+    await press(renderer, 'Add 500 millilitres of water');
+
     expect(textOf(renderer)).toContain('750 of 2,000 ml');
     expect(textOf(renderer)).not.toContain('No water logged yet');
+    expect(repository.entries.map(entry => entry.value)).toEqual([250, 500]);
   });
 
-  it('undo removes the last entry', () => {
-    const renderer = mount();
-    press(renderer, 'Add 250 millilitres of water');
-    press(renderer, 'Undo last water entry');
+  it('shows entries and the goal that were saved earlier', async () => {
+    const repository = createInMemoryWaterRepository({
+      entries: [createWaterEntry(750, new Date())],
+      goalMl: 3000,
+    });
+    const renderer = await mount(repository);
+
+    expect(textOf(renderer)).toContain('750 of 3,000 ml');
+  });
+
+  it('undo removes the last entry from the total and from storage', async () => {
+    const repository = createInMemoryWaterRepository();
+    const renderer = await mount(repository);
+    await press(renderer, 'Add 250 millilitres of water');
+    await press(renderer, 'Undo last water entry');
+
     expect(textOf(renderer)).toContain('0 of 2,000 ml');
+    expect(repository.entries).toHaveLength(0);
   });
 
-  it('hides the undo option after the undo window', () => {
-    const renderer = mount();
-    press(renderer, 'Add 250 millilitres of water');
-    act(() => {
+  it('hides the undo option after the undo window', async () => {
+    const renderer = await mount();
+    await press(renderer, 'Add 250 millilitres of water');
+    await act(async () => {
       jest.advanceTimersByTime(UNDO_WINDOW_MS);
     });
+
     expect(textOf(renderer)).not.toContain('Undo');
     expect(textOf(renderer)).toContain('250 of 2,000 ml');
   });
 
-  it('shows the real total even when the goal is exceeded', () => {
-    const renderer = mount();
+  it('shows the real total even when the goal is exceeded', async () => {
+    const renderer = await mount();
     for (let tap = 0; tap < 5; tap += 1) {
-      press(renderer, 'Add 500 millilitres of water');
+      await press(renderer, 'Add 500 millilitres of water');
     }
     expect(textOf(renderer)).toContain('2,500 of 2,000 ml');
+  });
+
+  it('tells the user when saving fails and does not change the total', async () => {
+    const repository = createInMemoryWaterRepository();
+    const renderer = await mount(repository);
+    repository.failWrites = true;
+    await press(renderer, 'Add 250 millilitres of water');
+
+    expect(alertSpy).toHaveBeenCalledWith('Could not save', 'That did not save. Please try again.');
+    expect(textOf(renderer)).toContain('0 of 2,000 ml');
+  });
+
+  it('shows an error with a retry when loading fails, then recovers', async () => {
+    const repository = createInMemoryWaterRepository({
+      entries: [createWaterEntry(500, new Date())],
+    });
+    repository.failReads = true;
+    const renderer = await mount(repository);
+    expect(textOf(renderer)).toContain('We could not load your data');
+
+    repository.failReads = false;
+    await press(renderer, 'Try again');
+    expect(textOf(renderer)).toContain('500 of 2,000 ml');
   });
 });

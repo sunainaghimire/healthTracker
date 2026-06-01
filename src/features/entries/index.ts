@@ -4,6 +4,12 @@ export {
   WATER_DEFAULT_GOAL_ML,
   WATER_QUICK_ADD_AMOUNTS_ML,
 } from './constants';
-export { useWaterLog } from './hooks/useWaterLog';
+export { useWaterLog, type AddWaterResult } from './hooks/useWaterLog';
 export { useWaterReminder } from './hooks/useWaterReminder';
+export type { WaterRepository } from './repository';
 export { calculateProgress } from './services/waterService';
+export type { DailyTotal, DateRange, WaterEntry } from './types';
+export {
+  useWaterRepository,
+  WaterRepositoryProvider,
+} from './WaterRepositoryContext';

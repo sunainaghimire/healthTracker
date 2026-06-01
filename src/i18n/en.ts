@@ -23,5 +23,13 @@ export const en = {
   },
   errors: {
     invalidAmountTitle: 'That amount is not valid',
+    saveFailedTitle: 'Could not save',
+    saveFailed: 'That did not save. Please try again.',
+  },
+  status: {
+    loading: 'Getting things ready…',
+    loadFailedTitle: 'We could not load your data',
+    loadFailedMessage: 'Please try again.',
+    retry: 'Try again',
   },
 };

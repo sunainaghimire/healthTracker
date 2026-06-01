@@ -1,65 +1,90 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { toLocalDateString } from '../../../lib/date';
-import { UNDO_WINDOW_MS } from '../constants';
+import { logger } from '../../../lib/logger';
+import type { WaterRepository } from '../repository';
 import {
   calculateTotalMlForDate,
   createWaterEntry,
   validateWaterAmountMl,
 } from '../services/waterService';
-import type { WaterAmountValidation, WaterEntry } from '../types';
+import type { WaterEntry } from '../types';
+import { useUndoWindow } from './useUndoWindow';
+import { useWaterLogData, type WaterLogState } from './useWaterLogData';
+
+export type AddWaterResult =
+  | { isSaved: true }
+  | { isSaved: false; reason: 'out_of_range' | 'save_failed' };
 
 export type WaterLog = {
+  state: WaterLogState;
   todayTotalMl: number;
   /** The entry that can still be undone, or null once the undo window closes. */
   undoableEntry: WaterEntry | null;
-  addWater: (amountMl: number) => WaterAmountValidation;
-  undoLastAdd: () => void;
+  addWater: (amountMl: number) => Promise<AddWaterResult>;
+  undoLastAdd: () => Promise<void>;
+  reload: () => void;
 };
 
-export function useWaterLog(): WaterLog {
-  const [entries, setEntries] = useState<WaterEntry[]>([]);
-  const [undoableId, setUndoableId] = useState<string | null>(null);
-  const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+function appendEntry(state: WaterLogState, entry: WaterEntry): WaterLogState {
+  return state.status === 'ready' ? { ...state, entries: [...state.entries, entry] } : state;
+}
 
-  const clearUndoTimer = useCallback((): void => {
-    if (undoTimer.current !== null) {
-      clearTimeout(undoTimer.current);
-      undoTimer.current = null;
-    }
-  }, []);
+function removeEntry(state: WaterLogState, entryId: string): WaterLogState {
+  return state.status === 'ready'
+    ? { ...state, entries: state.entries.filter(entry => entry.id !== entryId) }
+    : state;
+}
 
-  useEffect(() => clearUndoTimer, [clearUndoTimer]);
+export function useWaterLog(repository: WaterRepository): WaterLog {
+  const [localDate] = useState(() => toLocalDateString(new Date()));
+  const { state, setState, reload } = useWaterLogData(repository, localDate);
+  const { undoableId, openUndoWindow, closeUndoWindow } = useUndoWindow();
 
   const addWater = useCallback(
-    (amountMl: number): WaterAmountValidation => {
+    async (amountMl: number): Promise<AddWaterResult> => {
       const validation = validateWaterAmountMl(amountMl);
       if (!validation.isValid) {
-        return validation;
+        return { isSaved: false, reason: validation.reason };
       }
       const entry = createWaterEntry(validation.amountMl, new Date());
-      setEntries(current => [...current, entry]);
-      setUndoableId(entry.id);
-      clearUndoTimer();
-      undoTimer.current = setTimeout(() => setUndoableId(null), UNDO_WINDOW_MS);
-      return validation;
+      try {
+        await repository.addEntry(entry);
+      } catch {
+        logger.error('Failed to save a water entry');
+        return { isSaved: false, reason: 'save_failed' };
+      }
+      setState(current => appendEntry(current, entry));
+      openUndoWindow(entry.id);
+      return { isSaved: true };
     },
-    [clearUndoTimer],
+    [repository, setState, openUndoWindow],
   );
 
-  const undoLastAdd = useCallback((): void => {
-    clearUndoTimer();
-    setEntries(current => current.filter(entry => entry.id !== undoableId));
-    setUndoableId(null);
-  }, [clearUndoTimer, undoableId]);
+  const undoLastAdd = useCallback(async (): Promise<void> => {
+    if (undoableId === null) {
+      return;
+    }
+    closeUndoWindow();
+    try {
+      await repository.deleteEntry(undoableId);
+    } catch {
+      logger.error('Failed to undo a water entry');
+      return;
+    }
+    setState(current => removeEntry(current, undoableId));
+  }, [repository, undoableId, setState, closeUndoWindow]);
 
   const todayTotalMl = useMemo(
-    () => calculateTotalMlForDate(entries, toLocalDateString(new Date())),
-    [entries],
+    () => (state.status === 'ready' ? calculateTotalMlForDate(state.entries, localDate) : 0),
+    [state, localDate],
   );
   const undoableEntry = useMemo(
-    () => entries.find(entry => entry.id === undoableId) ?? null,
-    [entries, undoableId],
+    () =>
+      state.status === 'ready'
+        ? (state.entries.find(entry => entry.id === undoableId) ?? null)
+        : null,
+    [state, undoableId],
   );
 
-  return { todayTotalMl, undoableEntry, addWater, undoLastAdd };
+  return { state, todayTotalMl, undoableEntry, addWater, undoLastAdd, reload };
 }
