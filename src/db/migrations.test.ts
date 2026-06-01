@@ -1,8 +1,11 @@
 import { DatabaseError } from './DatabaseError';
+
 import { MIGRATIONS, runMigrations, type Migration } from './migrations';
 import type { Database, SqlExecutor, SqlRow, SqlValue } from './types';
 
-type FakeDatabase = Database & { executed: string[]; schemaVersion: number };
+jest.mock('../lib/logger');
+
+type FakeDatabase =Database & { executed: string[]; schemaVersion: number };
 
 function createFakeDatabase(initialVersion: number, failOn?: string): FakeDatabase {
   const state = { executed: [] as string[], schemaVersion: initialVersion };
