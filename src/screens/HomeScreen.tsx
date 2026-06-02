@@ -131,6 +131,7 @@ export function HomeScreen(): React.JSX.Element {
       {undoableEntry !== null && (
         <View style={[styles.snackbarSlot, { bottom: insets.bottom + SCREEN_PADDING }]}>
           <UndoSnackbar
+            key={undoableEntry.id}
             amountText={formatWaterAmount(undoableEntry.value, unitSystem)}
             onUndo={undoLastAdd}
           />

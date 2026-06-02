@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect } from 'react';
+import { AccessibilityInfo, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { en } from '../../../i18n/en';
 import { useTheme } from '../../../theme/useTheme';
 
@@ -10,8 +11,20 @@ type Props = {
   onUndo: () => void;
 };
 
+/**
+ * Confirms an add and offers undo. Give it a `key` that changes per entry so each add is announced.
+ */
 export function UndoSnackbar({ amountText, onUndo }: Props): React.JSX.Element {
   const theme = useTheme();
+
+  // iOS ignores accessibilityLiveRegion, so VoiceOver must be told. Android announces the live region itself.
+  useEffect(() => {
+    if (Platform.OS === 'ios') {
+      AccessibilityInfo.announceForAccessibility(
+        `${en.water.added(amountText)}. ${en.water.undoAvailable}`,
+      );
+    }
+  }, [amountText]);
 
   return (
     <View

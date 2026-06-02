@@ -1,5 +1,5 @@
 import ReactTestRenderer, { act } from 'react-test-renderer';
-import { Alert, Modal } from 'react-native';
+import { AccessibilityInfo, Alert, Modal, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { UNDO_WINDOW_MS } from '../features/entries/constants';
 import { createWaterEntry } from '../features/entries/services/waterService';
@@ -19,6 +19,15 @@ const SAFE_AREA_METRICS = {
   insets: { top: 0, left: 0, right: 0, bottom: 0 },
 };
 
+/** Every tree a test mounts, so it can be unmounted afterwards and cannot leak timers or effects. */
+const mountedRenderers: ReactTestRenderer.ReactTestRenderer[] = [];
+
+afterEach(async () => {
+  await act(async () => {
+    mountedRenderers.splice(0).forEach(renderer => renderer.unmount());
+  });
+});
+
 async function mount(
   repository: InMemoryWaterRepository = createInMemoryWaterRepository(),
 ): Promise<ReactTestRenderer.ReactTestRenderer> {
@@ -32,6 +41,7 @@ async function mount(
       </SafeAreaProvider>,
     );
   });
+  mountedRenderers.push(renderer);
   return renderer;
 }
 
@@ -422,6 +432,41 @@ describe('HomeScreen water quick-add', () => {
 
       expect(alertSpy).toHaveBeenCalledWith('Could not save', 'That did not save. Please try again.');
       expect(textOf(renderer)).toContain('0 of 2,000 ml');
+    });
+  });
+
+  describe('screen reader announcement', () => {
+    let announceSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      announceSpy = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+      // React Native's jest setup already mocks this function, so earlier tests' calls are still recorded.
+      announceSpy.mockClear();
+    });
+
+    afterEach(() => {
+      // Also puts Platform.OS back after jest.replaceProperty.
+      jest.restoreAllMocks();
+    });
+
+    it('announces each add on iOS, including two identical adds in a row', async () => {
+      jest.replaceProperty(Platform, 'OS', 'ios');
+      const renderer = await mount();
+      await press(renderer, 'Add 250 millilitres of water');
+      await press(renderer, 'Add 250 millilitres of water');
+
+      expect(announceSpy).toHaveBeenCalledTimes(2);
+      expect(announceSpy).toHaveBeenCalledWith(
+        'Added 250 ml. Undo is available for a few seconds.',
+      );
+    });
+
+    it('leaves the announcement to the live region on Android', async () => {
+      jest.replaceProperty(Platform, 'OS', 'android');
+      const renderer = await mount();
+      await press(renderer, 'Add 250 millilitres of water');
+
+      expect(announceSpy).not.toHaveBeenCalled();
     });
   });
 

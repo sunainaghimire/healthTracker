@@ -16,6 +16,7 @@ export const en = {
       `Please enter a goal between ${min} and ${max} ${unit}.`,
     added: (amount: string): string => `Added ${amount}`,
     undo: 'Undo',
+    undoAvailable: 'Undo is available for a few seconds.',
     undoAccessibilityLabel: 'Undo last water entry',
     reminderToggleLabel: 'Hourly water reminder',
     reminderToggleHint: 'Shows an alert while the app is open.',
