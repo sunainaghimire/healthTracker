@@ -15,6 +15,7 @@ type Props = {
   isReminderEnabled: boolean;
   onQuickAdd: (amountMl: number) => void;
   onCustomAdd: () => void;
+  onEditGoal: () => void;
   onToggleReminder: (isEnabled: boolean) => void;
 };
 
@@ -26,6 +27,7 @@ export function WaterCard({
   isReminderEnabled,
   onQuickAdd,
   onCustomAdd,
+  onEditGoal,
   onToggleReminder,
 }: Props): React.JSX.Element {
   const theme = useTheme();
@@ -37,7 +39,18 @@ export function WaterCard({
       <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>
         {en.water.title}
       </Text>
-      <Text style={[styles.summary, { color: theme.text }]}>{summary}</Text>
+      <View style={styles.summaryRow}>
+        <Text style={[styles.summary, { color: theme.text }]}>{summary}</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={en.water.editGoalAccessibilityLabel}
+          onPress={onEditGoal}
+          style={styles.textButton}>
+          <Text style={[styles.textButtonLabel, { color: theme.accent }]}>
+            {en.water.editGoal}
+          </Text>
+        </Pressable>
+      </View>
       <View
         accessible
         accessibilityRole="progressbar"
@@ -97,7 +110,15 @@ export function WaterCard({
 const styles = StyleSheet.create({
   card: { borderRadius: 16, padding: 20, gap: 12 },
   title: { fontSize: 20, fontWeight: '600' },
-  summary: { fontSize: 28, fontWeight: '700' },
+  summaryRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  summary: { flexShrink: 1, fontSize: 28, fontWeight: '700' },
+  textButton: {
+    minHeight: MIN_TOUCH_TARGET,
+    minWidth: MIN_TOUCH_TARGET,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  textButtonLabel: { fontSize: 16, fontWeight: '600' },
   track: { height: 12, borderRadius: 6, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: 6 },
   hint: { fontSize: 14 },

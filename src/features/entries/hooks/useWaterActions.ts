@@ -1,7 +1,11 @@
 import { useCallback, type Dispatch, type SetStateAction } from 'react';
 import { logger } from '../../../lib/logger';
 import type { WaterRepository } from '../repository';
-import { createWaterEntry, validateWaterAmountMl } from '../services/waterService';
+import {
+  createWaterEntry,
+  validateWaterAmountMl,
+  validateWaterGoalMl,
+} from '../services/waterService';
 import type { WaterEntry } from '../types';
 import type { WaterLogState } from './useWaterLogData';
 
@@ -14,6 +18,7 @@ export type WaterActions = {
   updateEntry: (entryId: string, amountMl: number) => Promise<SaveWaterResult>;
   /** Resolves to false when the entry could not be deleted. */
   deleteEntry: (entryId: string) => Promise<boolean>;
+  setGoal: (goalMl: number) => Promise<SaveWaterResult>;
 };
 
 type SetState = Dispatch<SetStateAction<WaterLogState>>;
@@ -31,6 +36,10 @@ function replaceAmount(state: WaterLogState, entryId: string, amountMl: number):
         ),
       }
     : state;
+}
+
+function replaceGoal(state: WaterLogState, goalMl: number): WaterLogState {
+  return state.status === 'ready' ? { ...state, goalMl } : state;
 }
 
 function removeEntry(state: WaterLogState, entryId: string): WaterLogState {
@@ -97,5 +106,23 @@ export function useWaterActions(
     [repository, setState],
   );
 
-  return { addWater, updateEntry, deleteEntry };
+  const setGoal = useCallback(
+    async (goalMl: number): Promise<SaveWaterResult> => {
+      const validation = validateWaterGoalMl(goalMl);
+      if (!validation.isValid) {
+        return { isSaved: false, reason: validation.reason };
+      }
+      try {
+        await repository.setGoalMl(validation.amountMl);
+      } catch {
+        logger.error('Failed to save the water goal');
+        return { isSaved: false, reason: 'save_failed' };
+      }
+      setState(current => replaceGoal(current, validation.amountMl));
+      return { isSaved: true };
+    },
+    [repository, setState],
+  );
+
+  return { addWater, updateEntry, deleteEntry, setGoal };
 }

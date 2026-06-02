@@ -26,6 +26,11 @@ export const en = {
     amountInputLabel: 'Amount in millilitres',
     unitMl: 'ml',
     amountMl: (amount: string): string => `${amount} ml`,
+    editGoal: 'Edit goal',
+    editGoalAccessibilityLabel: 'Edit daily water goal',
+    goalTitle: 'Daily goal',
+    goalInputLabel: 'Daily goal in millilitres',
+    invalidGoal: 'Please enter a goal between 250 and 10,000 ml.',
   },
   entries: {
     save: 'Save',

@@ -40,7 +40,7 @@ export function HomeScreen(): React.JSX.Element {
   const waterLog = useWaterLog(useWaterRepository());
   const { state, todayTotalMl, todayEntries, undoableEntry, addWater, undoLastAdd, reload } =
     waterLog;
-  const { modalProps, openCustomAmount, openEdit } = useWaterDialog(waterLog);
+  const { modalProps, openCustomAmount, openEdit, openGoal } = useWaterDialog(waterLog);
   const [isReminderEnabled, setIsReminderEnabled] = useState(false);
 
   const handleAddWater = useCallback(
@@ -81,6 +81,7 @@ export function HomeScreen(): React.JSX.Element {
         isReminderEnabled={isReminderEnabled}
         onQuickAdd={handleAddWater}
         onCustomAdd={openCustomAmount}
+        onEditGoal={() => openGoal(state.goalMl)}
         onToggleReminder={setIsReminderEnabled}
       />
       {todayEntries.length > 0 && (

@@ -3,6 +3,7 @@ import {
   calculateTotalMlForDate,
   createWaterEntry,
   validateWaterAmountMl,
+  validateWaterGoalMl,
 } from './waterService';
 
 describe('validateWaterAmountMl', () => {
@@ -18,6 +19,16 @@ describe('validateWaterAmountMl', () => {
       isValid: false,
       reason: 'out_of_range',
     });
+  });
+});
+
+describe('validateWaterGoalMl', () => {
+  it.each([250, 2000, 10000])('accepts a goal of %i ml', goalMl => {
+    expect(validateWaterGoalMl(goalMl)).toEqual({ isValid: true, amountMl: goalMl });
+  });
+
+  it.each([0, 249, 10001, NaN])('rejects a goal of %p', goalMl => {
+    expect(validateWaterGoalMl(goalMl)).toEqual({ isValid: false, reason: 'out_of_range' });
   });
 });
 

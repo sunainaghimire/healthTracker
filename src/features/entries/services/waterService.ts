@@ -1,6 +1,11 @@
 import { getDeviceTimezone, toLocalDateString } from '../../../lib/date';
 import { createClientId } from '../../../lib/id';
-import { WATER_MAX_ML, WATER_MIN_ML } from '../constants';
+import {
+  WATER_GOAL_MAX_ML,
+  WATER_GOAL_MIN_ML,
+  WATER_MAX_ML,
+  WATER_MIN_ML,
+} from '../constants';
 import type { WaterAmountValidation, WaterEntry } from '../types';
 
 export function validateWaterAmountMl(amountMl: number): WaterAmountValidation {
@@ -9,6 +14,13 @@ export function validateWaterAmountMl(amountMl: number): WaterAmountValidation {
     return { isValid: false, reason: 'out_of_range' };
   }
   return { isValid: true, amountMl };
+}
+
+export function validateWaterGoalMl(goalMl: number): WaterAmountValidation {
+  if (!Number.isFinite(goalMl) || goalMl < WATER_GOAL_MIN_ML || goalMl > WATER_GOAL_MAX_ML) {
+    return { isValid: false, reason: 'out_of_range' };
+  }
+  return { isValid: true, amountMl: goalMl };
 }
 
 export function createWaterEntry(amountMl: number, now: Date): WaterEntry {

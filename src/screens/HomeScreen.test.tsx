@@ -205,7 +205,7 @@ describe('HomeScreen water quick-add', () => {
         .findAll(
           node =>
             typeof node.props.accessibilityLabel === 'string' &&
-            node.props.accessibilityLabel.startsWith('Edit ') &&
+            /^Edit .* entry from /.test(node.props.accessibilityLabel) &&
             typeof node.props.onPress === 'function',
         )
         .map(node => node.props.accessibilityLabel as string);
@@ -296,6 +296,56 @@ describe('HomeScreen water quick-add', () => {
       await press(renderer, 'Add a custom amount of water');
 
       expect(renderer.root.findAllByProps({ accessibilityLabel: 'Delete' })).toHaveLength(0);
+    });
+  });
+
+  describe('daily goal', () => {
+    async function typeGoalAndSave(
+      renderer: ReactTestRenderer.ReactTestRenderer,
+      text: string,
+    ): Promise<void> {
+      await press(renderer, 'Edit daily water goal');
+      const input = renderer.root.findByProps({ accessibilityLabel: 'Daily goal in millilitres' });
+      await act(async () => input.props.onChangeText(text));
+      await press(renderer, 'Save');
+    }
+
+    it('starts the dialog with the current goal', async () => {
+      const renderer = await mount();
+      await press(renderer, 'Edit daily water goal');
+
+      const input = renderer.root.findByProps({ accessibilityLabel: 'Daily goal in millilitres' });
+      expect(input.props.value).toBe('2000');
+    });
+
+    it('changes the goal, shows it right away and saves it', async () => {
+      const repository = createInMemoryWaterRepository();
+      const renderer = await mount(repository);
+      await typeGoalAndSave(renderer, '3000');
+
+      expect(textOf(renderer)).toContain('0 of 3,000 ml');
+      expect(await repository.getGoalMl()).toBe(3000);
+      expect(renderer.root.findByType(Modal).props.visible).toBe(false);
+    });
+
+    it.each(['abc', '100', '10001'])('rejects the goal %p and keeps the old one', async text => {
+      const repository = createInMemoryWaterRepository();
+      const renderer = await mount(repository);
+      await typeGoalAndSave(renderer, text);
+
+      expect(textOf(renderer)).toContain('Please enter a goal between 250 and 10,000 ml.');
+      expect(textOf(renderer)).toContain('0 of 2,000 ml');
+      expect(await repository.getGoalMl()).toBeNull();
+    });
+
+    it('keeps the old goal when saving fails', async () => {
+      const repository = createInMemoryWaterRepository();
+      const renderer = await mount(repository);
+      repository.failWrites = true;
+      await typeGoalAndSave(renderer, '3000');
+
+      expect(textOf(renderer)).toContain('That did not save. Please try again.');
+      expect(textOf(renderer)).toContain('0 of 2,000 ml');
     });
   });
 
