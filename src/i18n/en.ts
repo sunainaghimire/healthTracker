@@ -40,6 +40,25 @@ export const en = {
     goalTitle: 'Daily goal',
     goalInputLabel: (unitName: string): string => `Daily goal in ${unitName}`,
   },
+  tabs: {
+    home: 'Home',
+    history: 'History',
+  },
+  history: {
+    title: 'History',
+    week: 'Last 7 days',
+    month: 'Last 30 days',
+    periodLabel: 'Choose how many days to show',
+    empty: 'No water logged in this period yet.',
+    today: 'Today',
+    noEntries: 'No entries',
+    chartSummary: (period: string, average: string): string =>
+      `Water for the ${period.toLowerCase()}. Average ${average} per day.`,
+    chartBestDay: (day: string, amount: string): string =>
+      `Highest day: ${day}, ${amount}.`,
+    chartNoData: 'Nothing logged.',
+    dayRow: (day: string, amount: string): string => `${day}: ${amount}`,
+  },
   entries: {
     save: 'Save',
     cancel: 'Cancel',

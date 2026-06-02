@@ -1,4 +1,32 @@
-import { msUntilNextLocalMidnight, toLocalDateString } from './date';
+import {
+  addDaysToLocalDate,
+  msUntilNextLocalMidnight,
+  parseLocalDate,
+  toLocalDateString,
+} from './date';
+
+describe('addDaysToLocalDate', () => {
+  it.each([
+    ['2026-06-02', 1, '2026-06-03'],
+    ['2026-06-02', -6, '2026-05-27'],
+    ['2026-05-31', 1, '2026-06-01'],
+    ['2026-01-01', -1, '2025-12-31'],
+    ['2024-02-28', 1, '2024-02-29'],
+    ['2026-03-08', 1, '2026-03-09'],
+    ['2026-11-01', 1, '2026-11-02'],
+  ])('moves %s by %i days to %s', (start, days, expected) => {
+    expect(addDaysToLocalDate(start, days)).toBe(expected);
+  });
+});
+
+describe('parseLocalDate', () => {
+  it('reads the day at local midnight', () => {
+    const date = parseLocalDate('2026-06-02');
+    expect([date.getFullYear(), date.getMonth(), date.getDate(), date.getHours()]).toEqual([
+      2026, 5, 2, 0,
+    ]);
+  });
+});
 
 describe('toLocalDateString', () => {
   it('uses the local calendar day, zero padded', () => {

@@ -4,6 +4,7 @@ export { UndoSnackbar } from './components/UndoSnackbar';
 export { WaterCard } from './components/WaterCard';
 export { WATER_DEFAULT_GOAL_ML } from './constants';
 export { getSaveFailureMessage } from './hooks/saveFailureMessage';
+export { useCurrentLocalDate } from './hooks/useCurrentLocalDate';
 export type { SaveWaterResult } from './hooks/useWaterActions';
 export { useWaterDialog } from './hooks/useWaterDialog';
 export { useWaterLog } from './hooks/useWaterLog';

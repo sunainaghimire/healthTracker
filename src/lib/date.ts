@@ -8,6 +8,19 @@ export function toLocalDateString(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
+/** Reads a `YYYY-MM-DD` string as that calendar day at local midnight. */
+export function parseLocalDate(localDate: string): Date {
+  const [year, month, day] = localDate.split('-').map(Number);
+  return new Date(year, month - 1, day);
+}
+
+/** Moves a `YYYY-MM-DD` day forward or back by whole calendar days (daylight saving safe). */
+export function addDaysToLocalDate(localDate: string, days: number): string {
+  const date = parseLocalDate(localDate);
+  date.setDate(date.getDate() + days);
+  return toLocalDateString(date);
+}
+
 /**
  * Milliseconds from `now` until the next local midnight. Built from calendar fields,
  * so a 23 or 25 hour day (daylight saving) is handled correctly.
