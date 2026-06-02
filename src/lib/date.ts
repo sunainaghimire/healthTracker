@@ -8,6 +8,15 @@ export function toLocalDateString(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
+/**
+ * Milliseconds from `now` until the next local midnight. Built from calendar fields,
+ * so a 23 or 25 hour day (daylight saving) is handled correctly.
+ */
+export function msUntilNextLocalMidnight(now: Date): number {
+  const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  return nextMidnight.getTime() - now.getTime();
+}
+
 export function getDeviceTimezone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone;
 }

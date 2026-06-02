@@ -425,6 +425,23 @@ describe('HomeScreen water quick-add', () => {
     });
   });
 
+  it('starts a fresh day at midnight while the app is open, keeping yesterday saved', async () => {
+    jest.setSystemTime(new Date(2026, 5, 2, 23, 59, 50));
+    const repository = createInMemoryWaterRepository({
+      entries: [createWaterEntry(500, new Date())],
+    });
+    const renderer = await mount(repository);
+    expect(textOf(renderer)).toContain('500 of 2,000 ml');
+
+    await act(async () => {
+      jest.advanceTimersByTime(10_000);
+    });
+
+    expect(textOf(renderer)).toContain('0 of 2,000 ml');
+    expect(textOf(renderer)).toContain('No water logged yet');
+    expect(repository.entries).toHaveLength(1);
+  });
+
   it('shows an error with a retry when loading fails, then recovers', async () => {
     const repository = createInMemoryWaterRepository({
       entries: [createWaterEntry(500, new Date())],

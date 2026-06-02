@@ -1,8 +1,8 @@
-import { useCallback, useMemo, useState } from 'react';
-import { toLocalDateString } from '../../../lib/date';
+import { useCallback, useMemo } from 'react';
 import type { WaterRepository } from '../repository';
 import { calculateTotalMlForDate } from '../services/waterService';
 import type { WaterEntry } from '../types';
+import { useCurrentLocalDate } from './useCurrentLocalDate';
 import { useUndoWindow } from './useUndoWindow';
 import { useWaterActions, type WaterActions } from './useWaterActions';
 import { useWaterLogData, type WaterLogState } from './useWaterLogData';
@@ -21,7 +21,7 @@ export type WaterLog = WaterActions & {
 const NO_ENTRIES: WaterEntry[] = [];
 
 export function useWaterLog(repository: WaterRepository): WaterLog {
-  const [localDate] = useState(() => toLocalDateString(new Date()));
+  const localDate = useCurrentLocalDate();
   const { state, setState, reload } = useWaterLogData(repository, localDate);
   const { undoableId, openUndoWindow, closeUndoWindow } = useUndoWindow();
   const actions = useWaterActions(repository, setState, openUndoWindow);
