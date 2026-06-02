@@ -1,7 +1,7 @@
 import { StatusBar, useColorScheme } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AppTabs } from './src/navigation/AppTabs';
 import { DatabaseGate } from './src/screens/DatabaseGate';
-import { HomeScreen } from './src/screens/HomeScreen';
 
 function App() {
   const isDarkMode = useColorScheme() === 'dark';
@@ -10,7 +10,7 @@ function App() {
     <SafeAreaProvider>
       <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
       <DatabaseGate>
-        <HomeScreen />
+        <AppTabs />
       </DatabaseGate>
     </SafeAreaProvider>
   );
