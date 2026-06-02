@@ -1,3 +1,4 @@
+import type { UnitSystem } from '../../lib/units';
 import type { DailyTotal, DateRange, WaterEntry } from './types';
 
 /**
@@ -16,4 +17,7 @@ export interface WaterRepository {
   /** The user's daily goal in millilitres, or null if they have not set one. */
   getGoalMl(): Promise<number | null>;
   setGoalMl(targetMl: number): Promise<void>;
+  /** The chosen display units, or null if the user never chose (use the device default). */
+  getUnitSystem(): Promise<UnitSystem | null>;
+  setUnitSystem(system: UnitSystem): Promise<void>;
 }

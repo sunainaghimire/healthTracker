@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Alert, FlatList, StyleSheet, Text, View, type ListRenderItem } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenMessage } from '../components/ScreenMessage';
@@ -6,30 +6,34 @@ import {
   AmountModal,
   calculateProgress,
   EntryRow,
+  formatWaterAmount,
+  getQuickAddAmountsMl,
   getSaveFailureMessage,
   UndoSnackbar,
   useWaterDialog,
   useWaterLog,
   useWaterReminder,
   useWaterRepository,
-  WATER_QUICK_ADD_AMOUNTS_ML,
   WaterCard,
   type SaveWaterResult,
   type WaterEntry,
 } from '../features/entries';
 import { en } from '../i18n/en';
+import type { UnitSystem } from '../lib/units';
 import { useTheme } from '../theme/useTheme';
 
 const SCREEN_PADDING = 16;
 const ROW_GAP = 8;
+/** Shown to hooks while data is still loading; never displayed. */
+const PLACEHOLDER_UNIT_SYSTEM: UnitSystem = 'metric';
 
-function showSaveFailure(result: SaveWaterResult): void {
+function showSaveFailure(result: SaveWaterResult, unitSystem: UnitSystem): void {
   if (result.isSaved) {
     return;
   }
   const title =
     result.reason === 'out_of_range' ? en.errors.invalidAmountTitle : en.errors.saveFailedTitle;
-  Alert.alert(title, getSaveFailureMessage(result) ?? '');
+  Alert.alert(title, getSaveFailureMessage(result, unitSystem) ?? '');
 }
 
 const keyExtractor = (entry: WaterEntry): string => entry.id;
@@ -40,18 +44,34 @@ export function HomeScreen(): React.JSX.Element {
   const waterLog = useWaterLog(useWaterRepository());
   const { state, todayTotalMl, todayEntries, undoableEntry, addWater, undoLastAdd, reload } =
     waterLog;
-  const { modalProps, openCustomAmount, openEdit, openGoal } = useWaterDialog(waterLog);
+  const unitSystem = state.status === 'ready' ? state.unitSystem : PLACEHOLDER_UNIT_SYSTEM;
+  const { modalProps, openCustomAmount, openEdit, openGoal } = useWaterDialog(
+    waterLog,
+    unitSystem,
+  );
   const [isReminderEnabled, setIsReminderEnabled] = useState(false);
 
   const handleAddWater = useCallback(
-    async (amountMl: number): Promise<void> => showSaveFailure(await addWater(amountMl)),
-    [addWater],
+    async (amountMl: number): Promise<void> =>
+      showSaveFailure(await addWater(amountMl), unitSystem),
+    [addWater, unitSystem],
   );
-  useWaterReminder({ isEnabled: isReminderEnabled, onLogWater: handleAddWater });
+  useWaterReminder({ isEnabled: isReminderEnabled, unitSystem, onLogWater: handleAddWater });
 
+  const { setUnitSystem } = waterLog;
+  const handleToggleImperialUnits = useCallback(
+    async (isImperial: boolean): Promise<void> => {
+      if (!(await setUnitSystem(isImperial ? 'imperial' : 'metric'))) {
+        Alert.alert(en.errors.saveFailedTitle, en.errors.saveFailed);
+      }
+    },
+    [setUnitSystem],
+  );
+
+  const quickAddAmountsMl = useMemo(() => getQuickAddAmountsMl(unitSystem), [unitSystem]);
   const renderEntry = useCallback<ListRenderItem<WaterEntry>>(
-    ({ item }) => <EntryRow entry={item} onPress={openEdit} />,
-    [openEdit],
+    ({ item }) => <EntryRow entry={item} unitSystem={unitSystem} onPress={openEdit} />,
+    [openEdit, unitSystem],
   );
 
   if (state.status === 'loading') {
@@ -77,12 +97,14 @@ export function HomeScreen(): React.JSX.Element {
         totalMl={todayTotalMl}
         goalMl={state.goalMl}
         progress={calculateProgress(todayTotalMl, state.goalMl)}
-        quickAddAmountsMl={WATER_QUICK_ADD_AMOUNTS_ML}
+        unitSystem={state.unitSystem}
+        quickAddAmountsMl={quickAddAmountsMl}
         isReminderEnabled={isReminderEnabled}
         onQuickAdd={handleAddWater}
         onCustomAdd={openCustomAmount}
         onEditGoal={() => openGoal(state.goalMl)}
         onToggleReminder={setIsReminderEnabled}
+        onToggleImperialUnits={handleToggleImperialUnits}
       />
       {todayEntries.length > 0 && (
         <Text accessibilityRole="header" style={[styles.sectionTitle, { color: theme.text }]}>
@@ -108,7 +130,10 @@ export function HomeScreen(): React.JSX.Element {
       <AmountModal {...modalProps} />
       {undoableEntry !== null && (
         <View style={[styles.snackbarSlot, { bottom: insets.bottom + SCREEN_PADDING }]}>
-          <UndoSnackbar amountMl={undoableEntry.value} onUndo={undoLastAdd} />
+          <UndoSnackbar
+            amountText={formatWaterAmount(undoableEntry.value, unitSystem)}
+            onUndo={undoLastAdd}
+          />
         </View>
       )}
     </View>

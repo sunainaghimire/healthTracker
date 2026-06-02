@@ -1,8 +1,16 @@
 import { useCallback, useState } from 'react';
 import { Alert } from 'react-native';
 import { en } from '../../../i18n/en';
+import type { UnitSystem } from '../../../lib/units';
 import type { AmountModalProps } from '../components/AmountModal';
-import { parseAmountInput } from '../services/amountInput';
+import {
+  getEditableAmountText,
+  getInvalidAmountMessage,
+  getInvalidGoalMessage,
+  getUnitLabel,
+  getUnitName,
+  parseWaterInputToMl,
+} from '../services/waterFormat';
 import type { WaterEntry } from '../types';
 import { getSaveFailureMessage } from './saveFailureMessage';
 import type { SaveWaterResult, WaterActions } from './useWaterActions';
@@ -24,24 +32,25 @@ type WaterDialog = {
 
 type DialogTexts = Pick<AmountModalProps, 'title' | 'inputLabel' | 'initialText'>;
 
-function getDialogTexts(dialog: DialogState): DialogTexts {
+function getDialogTexts(dialog: DialogState, system: UnitSystem): DialogTexts {
+  const unitName = getUnitName(system);
   switch (dialog.kind) {
     case 'edit':
       return {
         title: en.entries.editTitle,
-        inputLabel: en.water.amountInputLabel,
-        initialText: String(dialog.entry.value),
+        inputLabel: en.water.amountInputLabel(unitName),
+        initialText: getEditableAmountText(dialog.entry.value, system),
       };
     case 'goal':
       return {
         title: en.water.goalTitle,
-        inputLabel: en.water.goalInputLabel,
-        initialText: String(dialog.currentGoalMl),
+        inputLabel: en.water.goalInputLabel(unitName),
+        initialText: getEditableAmountText(dialog.currentGoalMl, system),
       };
     default:
       return {
         title: en.water.customTitle,
-        inputLabel: en.water.amountInputLabel,
+        inputLabel: en.water.amountInputLabel(unitName),
         initialText: '',
       };
   }
@@ -62,13 +71,17 @@ function saveForDialog(
   }
 }
 
-function getDialogFailureMessage(dialog: DialogState, result: SaveWaterResult): string | null {
+function getDialogFailureMessage(
+  dialog: DialogState,
+  result: SaveWaterResult,
+  system: UnitSystem,
+): string | null {
   const isBadGoal = dialog.kind === 'goal' && !result.isSaved && result.reason === 'out_of_range';
-  return isBadGoal ? en.water.invalidGoal : getSaveFailureMessage(result);
+  return isBadGoal ? getInvalidGoalMessage(system) : getSaveFailureMessage(result, system);
 }
 
 /** Drives the one amount dialog: add a custom amount, edit an entry, or change the daily goal. */
-export function useWaterDialog(actions: WaterActions): WaterDialog {
+export function useWaterDialog(actions: WaterActions, unitSystem: UnitSystem): WaterDialog {
   const [dialog, setDialog] = useState<DialogState>(CLOSED);
 
   const close = useCallback((): void => setDialog(CLOSED), []);
@@ -84,17 +97,19 @@ export function useWaterDialog(actions: WaterActions): WaterDialog {
 
   const submit = useCallback(
     async (text: string): Promise<string | null> => {
-      const amountMl = parseAmountInput(text);
+      const amountMl = parseWaterInputToMl(text, unitSystem);
       if (amountMl === null) {
-        return dialog.kind === 'goal' ? en.water.invalidGoal : en.water.invalidAmount;
+        return dialog.kind === 'goal'
+          ? getInvalidGoalMessage(unitSystem)
+          : getInvalidAmountMessage(unitSystem);
       }
       const result = await saveForDialog(dialog, actions, amountMl);
       if (result.isSaved) {
         setDialog(CLOSED);
       }
-      return getDialogFailureMessage(dialog, result);
+      return getDialogFailureMessage(dialog, result, unitSystem);
     },
-    [dialog, actions],
+    [dialog, actions, unitSystem],
   );
 
   const { deleteEntry } = actions;
@@ -112,8 +127,8 @@ export function useWaterDialog(actions: WaterActions): WaterDialog {
   return {
     modalProps: {
       isVisible: dialog.kind !== 'closed',
-      ...getDialogTexts(dialog),
-      unitLabel: en.water.unitMl,
+      ...getDialogTexts(dialog, unitSystem),
+      unitLabel: getUnitLabel(unitSystem),
       onSubmit: submit,
       onCancel: close,
       onDelete: dialog.kind === 'edit' ? remove : undefined,

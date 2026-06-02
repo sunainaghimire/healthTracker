@@ -1,4 +1,5 @@
 import type { WaterRepository } from '../features/entries/repository';
+import type { UnitSystem } from '../lib/units';
 import type { DailyTotal, WaterEntry } from '../features/entries/types';
 import { DatabaseError } from './DatabaseError';
 import type { Database, SqlRow } from './types';
@@ -42,6 +43,16 @@ function toDailyTotal(row: SqlRow): DailyTotal {
     localDate: readString(row, 'local_date'),
     totalMl: readNumber(row, 'total_ml'),
   };
+}
+
+const UNIT_SYSTEM_KEY = 'unitSystem';
+
+function toUnitSystem(row: SqlRow): UnitSystem {
+  const value = readString(row, 'value');
+  if (value !== 'metric' && value !== 'imperial') {
+    throw new DatabaseError('invalid_row', 'Unexpected unit system setting.');
+  }
+  return value;
 }
 
 /** SQLite-backed water storage. `now` is injectable so timestamps are testable. */
@@ -111,6 +122,19 @@ export function createSqliteWaterRepository(
         `INSERT INTO goals (type, target, updated_at) VALUES ('water', ?, ?)
          ON CONFLICT(type) DO UPDATE SET target = excluded.target, updated_at = excluded.updated_at`,
         [targetMl, now().toISOString()],
+      );
+    },
+
+    getUnitSystem: async () => {
+      const rows = await db.execute('SELECT value FROM settings WHERE key = ?', [UNIT_SYSTEM_KEY]);
+      return rows.length === 0 ? null : toUnitSystem(rows[0]);
+    },
+
+    setUnitSystem: async system => {
+      await db.execute(
+        `INSERT INTO settings (key, value) VALUES (?, ?)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+        [UNIT_SYSTEM_KEY, system],
       );
     },
   };

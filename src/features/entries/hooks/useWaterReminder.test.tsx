@@ -3,10 +3,14 @@ import { Alert } from 'react-native';
 import { WATER_REMINDER_INTERVAL_MS } from '../constants';
 import { useWaterReminder } from './useWaterReminder';
 
-type Props = { isEnabled: boolean; onLogWater: (amountMl: number) => void };
+type Props = {
+  isEnabled: boolean;
+  unitSystem?: 'metric' | 'imperial';
+  onLogWater: (amountMl: number) => void;
+};
 
-function Harness(props: Props): null {
-  useWaterReminder(props);
+function Harness({ unitSystem = 'metric', ...props }: Props): null {
+  useWaterReminder({ unitSystem, ...props });
   return null;
 }
 
@@ -78,6 +82,18 @@ describe('useWaterReminder', () => {
     const [, logAction] = alertSpy.mock.calls[0][2];
     act(() => logAction.onPress());
     expect(onLogWater).toHaveBeenCalledWith(250);
+  });
+
+  it.each([
+    ['metric', 'Log 250 ml'],
+    ['imperial', 'Log 8.5 fl oz'],
+  ] as const)('labels the log action in %s units', (unitSystem, expectedLabel) => {
+    mount({ isEnabled: true, unitSystem, onLogWater: jest.fn() });
+    act(() => {
+      jest.advanceTimersByTime(WATER_REMINDER_INTERVAL_MS);
+    });
+    const [, logAction] = alertSpy.mock.calls[0][2];
+    expect(logAction.text).toBe(expectedLabel);
   });
 
   it('stops reminding once disabled', () => {

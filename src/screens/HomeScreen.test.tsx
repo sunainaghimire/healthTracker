@@ -349,6 +349,82 @@ describe('HomeScreen water quick-add', () => {
     });
   });
 
+  describe('units', () => {
+    const UNIT_SWITCH = 'Use fluid ounces (fl oz)';
+
+    async function switchToFluidOunces(
+      renderer: ReactTestRenderer.ReactTestRenderer,
+    ): Promise<void> {
+      const unitSwitch = renderer.root.findByProps({ accessibilityLabel: UNIT_SWITCH });
+      await act(async () => unitSwitch.props.onValueChange(true));
+    }
+
+    it('shows amounts in fluid ounces after switching, and remembers the choice', async () => {
+      const repository = createInMemoryWaterRepository();
+      const renderer = await mount(repository);
+      await switchToFluidOunces(renderer);
+
+      expect(textOf(renderer)).toContain('0 of 67.6 fl oz');
+      expect(textOf(renderer)).toContain('+8 fl oz');
+      expect(textOf(renderer)).toContain('+16 fl oz');
+      expect(await repository.getUnitSystem()).toBe('imperial');
+    });
+
+    it('stores quick-added fluid ounces as millilitres and shows them back as fluid ounces', async () => {
+      const repository = createInMemoryWaterRepository({ unitSystem: 'imperial' });
+      const renderer = await mount(repository);
+      await press(renderer, 'Add 8 fluid ounces of water');
+
+      expect(repository.entries[0].value).toBeCloseTo(236.588, 3);
+      expect(textOf(renderer)).toContain('8 of 67.6 fl oz');
+      expect(textOf(renderer)).toContain('Added 8 fl oz');
+    });
+
+    it('reads a custom amount in fluid ounces', async () => {
+      const repository = createInMemoryWaterRepository({ unitSystem: 'imperial' });
+      const renderer = await mount(repository);
+      await press(renderer, 'Add a custom amount of water');
+      const input = renderer.root.findByProps({ accessibilityLabel: 'Amount in fluid ounces' });
+      await act(async () => input.props.onChangeText('10'));
+      await press(renderer, 'Save');
+
+      expect(repository.entries[0].value).toBeCloseTo(295.735, 3);
+    });
+
+    it('explains the limits in fluid ounces when an amount is out of range', async () => {
+      const renderer = await mount(createInMemoryWaterRepository({ unitSystem: 'imperial' }));
+      await press(renderer, 'Add a custom amount of water');
+      const input = renderer.root.findByProps({ accessibilityLabel: 'Amount in fluid ounces' });
+      await act(async () => input.props.onChangeText('500'));
+      await press(renderer, 'Save');
+
+      expect(textOf(renderer)).toContain('Please enter an amount between 0.1 and 169 fl oz.');
+    });
+
+    it('switching back to millilitres shows the same entries unchanged', async () => {
+      const repository = createInMemoryWaterRepository({
+        entries: [createWaterEntry(333, new Date())],
+        unitSystem: 'imperial',
+      });
+      const renderer = await mount(repository);
+      const unitSwitch = renderer.root.findByProps({ accessibilityLabel: UNIT_SWITCH });
+      await act(async () => unitSwitch.props.onValueChange(false));
+
+      expect(textOf(renderer)).toContain('335 of 2,000 ml');
+      expect(repository.entries[0].value).toBe(333);
+    });
+
+    it('tells the user when the unit choice could not be saved', async () => {
+      const repository = createInMemoryWaterRepository();
+      const renderer = await mount(repository);
+      repository.failWrites = true;
+      await switchToFluidOunces(renderer);
+
+      expect(alertSpy).toHaveBeenCalledWith('Could not save', 'That did not save. Please try again.');
+      expect(textOf(renderer)).toContain('0 of 2,000 ml');
+    });
+  });
+
   it('shows an error with a retry when loading fails, then recovers', async () => {
     const repository = createInMemoryWaterRepository({
       entries: [createWaterEntry(500, new Date())],

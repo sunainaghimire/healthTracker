@@ -116,6 +116,31 @@ describe('createSqliteWaterRepository', () => {
     ).toBe(2500);
   });
 
+  it('returns null when no unit system is stored, and the stored one when present', async () => {
+    expect(await createSqliteWaterRepository(createRecordingDatabase()).getUnitSystem()).toBeNull();
+    expect(
+      await createSqliteWaterRepository(
+        createRecordingDatabase([{ value: 'imperial' }]),
+      ).getUnitSystem(),
+    ).toBe('imperial');
+  });
+
+  it('rejects an unknown stored unit system', async () => {
+    const db = createRecordingDatabase([{ value: 'cubits' }]);
+
+    await expect(createSqliteWaterRepository(db).getUnitSystem()).rejects.toMatchObject({
+      kind: 'invalid_row',
+    });
+  });
+
+  it('upserts the unit system', async () => {
+    const db = createRecordingDatabase();
+    await createSqliteWaterRepository(db).setUnitSystem('imperial');
+
+    expect(db.calls[0].sql).toContain('ON CONFLICT(key) DO UPDATE');
+    expect(db.calls[0].params).toEqual(['unitSystem', 'imperial']);
+  });
+
   it('upserts the goal', async () => {
     const db = createRecordingDatabase();
     await createSqliteWaterRepository(db, () => NOW).setGoalMl(2500);

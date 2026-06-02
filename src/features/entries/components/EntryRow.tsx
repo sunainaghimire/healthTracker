@@ -1,22 +1,25 @@
 import { memo } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { en } from '../../../i18n/en';
-import { formatNumber, formatTime } from '../../../lib/format';
+import { formatTime } from '../../../lib/format';
+import type { UnitSystem } from '../../../lib/units';
 import { useTheme } from '../../../theme/useTheme';
+import { formatWaterAmount } from '../services/waterFormat';
 import type { WaterEntry } from '../types';
 
 const MIN_TOUCH_TARGET = 48;
 
 type Props = {
   entry: WaterEntry;
+  unitSystem: UnitSystem;
   onPress: (entry: WaterEntry) => void;
 };
 
 /** One logged water entry. Tapping it opens it for editing. */
-function EntryRowComponent({ entry, onPress }: Props): React.JSX.Element {
+function EntryRowComponent({ entry, unitSystem, onPress }: Props): React.JSX.Element {
   const theme = useTheme();
   const time = formatTime(entry.recordedAt);
-  const amount = en.water.amountMl(formatNumber(entry.value));
+  const amount = formatWaterAmount(entry.value, unitSystem);
 
   return (
     <Pressable

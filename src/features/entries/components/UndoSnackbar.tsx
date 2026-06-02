@@ -5,11 +5,12 @@ import { useTheme } from '../../../theme/useTheme';
 const MIN_TOUCH_TARGET = 48;
 
 type Props = {
-  amountMl: number;
+  /** The amount just added, already formatted with its unit, for example "250 ml". */
+  amountText: string;
   onUndo: () => void;
 };
 
-export function UndoSnackbar({ amountMl, onUndo }: Props): React.JSX.Element {
+export function UndoSnackbar({ amountText, onUndo }: Props): React.JSX.Element {
   const theme = useTheme();
 
   return (
@@ -17,7 +18,7 @@ export function UndoSnackbar({ amountMl, onUndo }: Props): React.JSX.Element {
       accessibilityLiveRegion="polite"
       style={[styles.container, { backgroundColor: theme.snackbar }]}>
       <Text style={[styles.message, { color: theme.onSnackbar }]}>
-        {en.water.added(amountMl)}
+        {en.water.added(amountText)}
       </Text>
       <Pressable
         accessibilityRole="button"

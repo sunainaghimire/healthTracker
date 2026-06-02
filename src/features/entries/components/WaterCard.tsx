@@ -1,7 +1,13 @@
 import { StyleSheet, Switch, Text, Pressable, View } from 'react-native';
 import { en } from '../../../i18n/en';
-import { formatNumber } from '../../../lib/format';
+import type { UnitSystem } from '../../../lib/units';
 import { useTheme } from '../../../theme/useTheme';
+import {
+  formatWaterAmount,
+  formatWaterNumber,
+  getUnitLabel,
+  getUnitName,
+} from '../services/waterFormat';
 
 const MIN_TOUCH_TARGET = 48;
 const PROGRESS_MAX_PERCENT = 100;
@@ -11,27 +17,35 @@ type Props = {
   goalMl: number;
   /** 0..1, already capped. */
   progress: number;
+  unitSystem: UnitSystem;
   quickAddAmountsMl: readonly number[];
   isReminderEnabled: boolean;
   onQuickAdd: (amountMl: number) => void;
   onCustomAdd: () => void;
   onEditGoal: () => void;
   onToggleReminder: (isEnabled: boolean) => void;
+  onToggleImperialUnits: (isImperial: boolean) => void;
 };
 
 export function WaterCard({
   totalMl,
   goalMl,
   progress,
+  unitSystem,
   quickAddAmountsMl,
   isReminderEnabled,
   onQuickAdd,
   onCustomAdd,
   onEditGoal,
   onToggleReminder,
+  onToggleImperialUnits,
 }: Props): React.JSX.Element {
   const theme = useTheme();
-  const summary = en.water.progress(formatNumber(totalMl), formatNumber(goalMl));
+  const summary = en.water.progress(
+    formatWaterNumber(totalMl, unitSystem),
+    formatWaterNumber(goalMl, unitSystem),
+    getUnitLabel(unitSystem),
+  );
   const progressPercent = Math.round(progress * PROGRESS_MAX_PERCENT);
 
   return (
@@ -72,11 +86,14 @@ export function WaterCard({
           <Pressable
             key={amountMl}
             accessibilityRole="button"
-            accessibilityLabel={en.water.quickAddAccessibilityLabel(amountMl)}
+            accessibilityLabel={en.water.quickAddAccessibilityLabel(
+              formatWaterNumber(amountMl, unitSystem),
+              getUnitName(unitSystem),
+            )}
             onPress={() => onQuickAdd(amountMl)}
             style={[styles.button, { backgroundColor: theme.accent }]}>
             <Text style={[styles.buttonText, { color: theme.onAccent }]}>
-              {en.water.quickAddLabel(amountMl)}
+              {en.water.quickAddLabel(formatWaterAmount(amountMl, unitSystem))}
             </Text>
           </Pressable>
         ))}
@@ -101,6 +118,19 @@ export function WaterCard({
           accessibilityLabel={en.water.reminderToggleLabel}
           value={isReminderEnabled}
           onValueChange={onToggleReminder}
+        />
+      </View>
+      <View style={styles.reminderRow}>
+        <View style={styles.reminderText}>
+          <Text style={[styles.reminderLabel, { color: theme.text }]}>
+            {en.water.unitSwitchLabel}
+          </Text>
+          <Text style={[styles.hint, { color: theme.textMuted }]}>{en.water.unitSwitchHint}</Text>
+        </View>
+        <Switch
+          accessibilityLabel={en.water.unitSwitchLabel}
+          value={unitSystem === 'imperial'}
+          onValueChange={onToggleImperialUnits}
         />
       </View>
     </View>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from 'react';
 import { logger } from '../../../lib/logger';
+import { getDefaultUnitSystem, type UnitSystem } from '../../../lib/units';
 import { WATER_DEFAULT_GOAL_ML } from '../constants';
 import type { WaterRepository } from '../repository';
 import type { WaterEntry } from '../types';
@@ -7,18 +8,24 @@ import type { WaterEntry } from '../types';
 export type WaterLogState =
   | { status: 'loading' }
   | { status: 'error' }
-  | { status: 'ready'; entries: WaterEntry[]; goalMl: number };
+  | { status: 'ready'; entries: WaterEntry[]; goalMl: number; unitSystem: UnitSystem };
 
 async function loadWaterLog(
   repository: WaterRepository,
   localDate: string,
 ): Promise<WaterLogState> {
   try {
-    const [entries, goalMl] = await Promise.all([
+    const [entries, goalMl, unitSystem] = await Promise.all([
       repository.getEntriesForDate(localDate),
       repository.getGoalMl(),
+      repository.getUnitSystem(),
     ]);
-    return { status: 'ready', entries, goalMl: goalMl ?? WATER_DEFAULT_GOAL_ML };
+    return {
+      status: 'ready',
+      entries,
+      goalMl: goalMl ?? WATER_DEFAULT_GOAL_ML,
+      unitSystem: unitSystem ?? getDefaultUnitSystem(),
+    };
   } catch {
     logger.error('Failed to load the water log');
     return { status: 'error' };

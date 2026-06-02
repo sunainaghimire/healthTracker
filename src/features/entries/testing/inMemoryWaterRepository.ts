@@ -1,9 +1,12 @@
+import type { UnitSystem } from '../../../lib/units';
 import type { WaterRepository } from '../repository';
 import type { DailyTotal, WaterEntry } from '../types';
 
 type Options = {
   entries?: WaterEntry[];
   goalMl?: number | null;
+  /** Defaults to 'metric' so tests do not depend on the machine's locale. Pass null for "never chosen". */
+  unitSystem?: UnitSystem | null;
 };
 
 export type InMemoryWaterRepository = WaterRepository & {
@@ -29,6 +32,7 @@ function sumByDate(entries: readonly WaterEntry[]): DailyTotal[] {
 export function createInMemoryWaterRepository(options: Options = {}): InMemoryWaterRepository {
   let entries = [...(options.entries ?? [])];
   let goalMl = options.goalMl ?? null;
+  let unitSystem: UnitSystem | null = options.unitSystem === undefined ? 'metric' : options.unitSystem;
   const state = { failReads: false, failWrites: false };
 
   const guard = (kind: 'read' | 'write'): void => {
@@ -86,6 +90,14 @@ export function createInMemoryWaterRepository(options: Options = {}): InMemoryWa
     setGoalMl: async targetMl => {
       guard('write');
       goalMl = targetMl;
+    },
+    getUnitSystem: async () => {
+      guard('read');
+      return unitSystem;
+    },
+    setUnitSystem: async system => {
+      guard('write');
+      unitSystem = system;
     },
   };
 }

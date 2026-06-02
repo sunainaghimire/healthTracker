@@ -7,6 +7,8 @@ export const WATER_DEFAULT_GOAL_ML = 2000;
 export const WATER_GOAL_MIN_ML = 250;
 export const WATER_GOAL_MAX_ML = 10000;
 export const WATER_QUICK_ADD_AMOUNTS_ML: readonly number[] = [250, 500];
+/** Quick-add sizes shown for fluid ounces; converted to ml when saved. */
+export const WATER_QUICK_ADD_FL_OZ: readonly number[] = [8, 16];
 /** Amount offered by the reminder alert's primary action. */
 export const WATER_REMINDER_LOG_AMOUNT_ML = 250;
 

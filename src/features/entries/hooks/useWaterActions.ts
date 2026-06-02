@@ -1,5 +1,6 @@
 import { useCallback, type Dispatch, type SetStateAction } from 'react';
 import { logger } from '../../../lib/logger';
+import type { UnitSystem } from '../../../lib/units';
 import type { WaterRepository } from '../repository';
 import {
   createWaterEntry,
@@ -19,6 +20,8 @@ export type WaterActions = {
   /** Resolves to false when the entry could not be deleted. */
   deleteEntry: (entryId: string) => Promise<boolean>;
   setGoal: (goalMl: number) => Promise<SaveWaterResult>;
+  /** Resolves to false when the choice could not be saved. */
+  setUnitSystem: (system: UnitSystem) => Promise<boolean>;
 };
 
 type SetState = Dispatch<SetStateAction<WaterLogState>>;
@@ -124,5 +127,21 @@ export function useWaterActions(
     [repository, setState],
   );
 
-  return { addWater, updateEntry, deleteEntry, setGoal };
+  const setUnitSystem = useCallback(
+    async (system: UnitSystem): Promise<boolean> => {
+      try {
+        await repository.setUnitSystem(system);
+      } catch {
+        logger.error('Failed to save the unit system');
+        return false;
+      }
+      setState(current =>
+        current.status === 'ready' ? { ...current, unitSystem: system } : current,
+      );
+      return true;
+    },
+    [repository, setState],
+  );
+
+  return { addWater, updateEntry, deleteEntry, setGoal, setUnitSystem };
 }
