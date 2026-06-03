@@ -64,17 +64,25 @@ Source: `CLAUDE.md` and `CONTEXT.md` (sections 3, 4, 7, 10).
 
 ## 8. Build order and status
 
-| # | Step                                  | Status                              |
-|---|---------------------------------------|-------------------------------------|
-| 1 | Types, constants, validation service  | In progress (quick-add slice)       |
-| 2 | Repository and migration              | Not started (in-memory for now)     |
-| 3 | Hooks: log, undo                      | In progress                         |
-| 4 | Home card and quick-add               | In progress                         |
-| 5 | Add/Edit modal and custom amount      | Not started                         |
-| 6 | History and Day Detail                | Not started                         |
-| 7 | Reminders                             | In-app alert only (local notifications not started) |
+| # | Step                                  | Status                                                          |
+|---|---------------------------------------|-----------------------------------------------------------------|
+| 1 | Types, constants, validation service  | Done                                                            |
+| 2 | Repository and migration              | Done: SQLite via op-sqlite, versioned migrations                |
+| 3 | Hooks: log, undo                      | Done: data loading, undo window and actions are separate hooks  |
+| 4 | Home card and quick-add               | Done: also units (ml / fl oz) and an editable goal              |
+| 5 | Add/Edit modal and custom amount      | Done: one reusable amount dialog                                |
+| 6 | History and Day Detail                | History done (7 and 30 day bars, text summary, day list). Day Detail not started |
+| 7 | Reminders                             | In-app alert only (local notifications not started)             |
+
+Also done: midnight rollover, daylight-saving-safe day arithmetic, VoiceOver announcement for the undo message, loading
+and error states on every screen.
+
+Not verified: nothing has been run on a physical device or simulator, and the native modules (op-sqlite,
+react-native-screens) have not been built yet.
 
 ## 9. Open questions
 
-- Are 250 ml and 500 ml the final quick-add amounts? (CONTEXT.md gives them only as examples.)
-- What is the default reminder interval, and the default start and end times?
+- Are 250 ml and 500 ml (8 and 16 fl oz) the final quick-add amounts? (CONTEXT.md gives them only as examples.)
+- What is the default reminder interval, and the default start and end times? (The in-app alert is fixed at one hour.)
+- Is 250 to 10,000 ml the right range for an editable goal? (Assumed; not in the spec.)
+- Should past days be editable from History (Day Detail)? It is in the spec but not built yet.
