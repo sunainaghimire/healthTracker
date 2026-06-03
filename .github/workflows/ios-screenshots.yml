@@ -70,6 +70,8 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
+          # Needed because the repo has no .ruby-version file. The Gemfile requires 2.6.10 or newer.
+          ruby-version: '3.3'
           bundler-cache: true
 
       - name: Install JavaScript dependencies
