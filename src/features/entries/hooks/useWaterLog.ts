@@ -2,16 +2,16 @@ import { useCallback, useMemo } from 'react';
 import type { WaterRepository } from '../repository';
 import { calculateTotalMlForDate } from '../services/waterService';
 import type { WaterEntry } from '../types';
-import { useCurrentLocalDate } from './useCurrentLocalDate';
 import { useUndoWindow } from './useUndoWindow';
 import { useWaterActions, type WaterActions } from './useWaterActions';
 import { useWaterLogData, type WaterLogState } from './useWaterLogData';
 
 export type WaterLog = WaterActions & {
   state: WaterLogState;
-  todayTotalMl: number;
-  /** Today's entries, newest first. */
-  todayEntries: WaterEntry[];
+  /** Total for the chosen day, in millilitres. */
+  dayTotalMl: number;
+  /** The chosen day's entries, newest first. */
+  dayEntries: WaterEntry[];
   /** The entry that can still be undone, or null once the undo window closes. */
   undoableEntry: WaterEntry | null;
   undoLastAdd: () => Promise<void>;
@@ -20,8 +20,8 @@ export type WaterLog = WaterActions & {
 
 const NO_ENTRIES: WaterEntry[] = [];
 
-export function useWaterLog(repository: WaterRepository): WaterLog {
-  const localDate = useCurrentLocalDate();
+/** The log for one local day (`YYYY-MM-DD`): today on Home, or any past day in Day Detail. */
+export function useWaterLog(repository: WaterRepository, localDate: string): WaterLog {
   const { state, setState, reload } = useWaterLogData(repository, localDate);
   const { undoableId, openUndoWindow, closeUndoWindow } = useUndoWindow();
   const actions = useWaterActions(repository, setState, openUndoWindow);
@@ -34,15 +34,15 @@ export function useWaterLog(repository: WaterRepository): WaterLog {
   }, [undoableId, closeUndoWindow, actions]);
 
   const entries = state.status === 'ready' ? state.entries : NO_ENTRIES;
-  const todayTotalMl = useMemo(
+  const dayTotalMl = useMemo(
     () => calculateTotalMlForDate(entries, localDate),
     [entries, localDate],
   );
-  const todayEntries = useMemo(() => [...entries].reverse(), [entries]);
+  const dayEntries = useMemo(() => [...entries].reverse(), [entries]);
   const undoableEntry = useMemo(
     () => entries.find(entry => entry.id === undoableId) ?? null,
     [entries, undoableId],
   );
 
-  return { ...actions, state, todayTotalMl, todayEntries, undoableEntry, undoLastAdd, reload };
+  return { ...actions, state, dayTotalMl, dayEntries, undoableEntry, undoLastAdd, reload };
 }

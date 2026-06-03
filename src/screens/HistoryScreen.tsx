@@ -1,7 +1,15 @@
-import { useCallback, useMemo, useState } from 'react';
-import { FlatList, StyleSheet, Text, View, type ListRenderItem } from 'react-native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  BackHandler,
+  FlatList,
+  StyleSheet,
+  Text,
+  View,
+  type ListRenderItem,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenMessage } from '../components/ScreenMessage';
+import { DayDetailScreen } from './DayDetailScreen';
 import { useCurrentLocalDate, useWaterRepository } from '../features/entries';
 import {
   buildChartSummary,
@@ -45,6 +53,25 @@ export function HistoryScreen({ isActive }: Props): React.JSX.Element {
     isActive,
   });
   const unitSystem = state.status === 'ready' ? state.unitSystem : PLACEHOLDER_UNIT_SYSTEM;
+  const [openDate, setOpenDate] = useState<string | null>(null);
+
+  const openDay = useCallback((day: HistoryDay): void => setOpenDate(day.localDate), []);
+  // Entries may have been changed in the detail view, so reload the totals when coming back.
+  const closeDay = useCallback((): void => {
+    setOpenDate(null);
+    reload();
+  }, [reload]);
+
+  useEffect(() => {
+    if (openDate === null) {
+      return undefined;
+    }
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      closeDay();
+      return true;
+    });
+    return () => subscription.remove();
+  }, [openDate, closeDay]);
 
   const newestFirst = useMemo(
     () => (state.status === 'ready' ? [...state.days].reverse() : []),
@@ -52,10 +79,19 @@ export function HistoryScreen({ isActive }: Props): React.JSX.Element {
   );
   const renderDay = useCallback<ListRenderItem<HistoryDay>>(
     ({ item }) => (
-      <HistoryDayRow day={item} unitSystem={unitSystem} isToday={item.localDate === today} />
+      <HistoryDayRow
+        day={item}
+        unitSystem={unitSystem}
+        isToday={item.localDate === today}
+        onPress={openDay}
+      />
     ),
-    [unitSystem, today],
+    [unitSystem, today, openDay],
   );
+
+  if (openDate !== null) {
+    return <DayDetailScreen localDate={openDate} onBack={closeDay} />;
+  }
 
   if (state.status === 'loading') {
     return <ScreenMessage isBusy title={en.status.loading} />;

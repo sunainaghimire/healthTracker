@@ -1,4 +1,5 @@
 import ReactTestRenderer, { act } from 'react-test-renderer';
+import { BackHandler } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { WaterRepositoryProvider } from '../features/entries';
 import { createWaterEntry } from '../features/entries/services/waterService';
@@ -80,15 +81,56 @@ function chartLabel(renderer: ReactTestRenderer.ReactTestRenderer): string {
   return renderer.root.findByProps({ accessibilityRole: 'image' }).props.accessibilityLabel;
 }
 
-/** Labels of the day rows: accessible, no role, "Day: amount". */
+/** Labels of the day rows ("Day: amount"). The chart is an image and the period options are radios. */
 function dayRowLabels(renderer: ReactTestRenderer.ReactTestRenderer): string[] {
   return renderer.root
     .findAll(
       node =>
         node.props.accessible === true &&
-        node.props.accessibilityRole === undefined &&
+        node.props.accessibilityRole !== 'image' &&
         typeof node.props.accessibilityLabel === 'string' &&
         node.props.accessibilityLabel.includes(': '),
+      { deep: false },
+    )
+    .map(node => node.props.accessibilityLabel as string);
+}
+
+function dayRow(
+  renderer: ReactTestRenderer.ReactTestRenderer,
+  labelStart: string,
+): ReactTestRenderer.ReactTestInstance {
+  return renderer.root.find(
+    node =>
+      node.props.accessible === true &&
+      typeof node.props.accessibilityLabel === 'string' &&
+      node.props.accessibilityLabel.startsWith(labelStart) &&
+      typeof node.props.onPress === 'function',
+  );
+}
+
+async function openDay(
+  renderer: ReactTestRenderer.ReactTestRenderer,
+  labelStart: string,
+): Promise<void> {
+  const row = dayRow(renderer, labelStart);
+  await act(async () => row.props.onPress());
+}
+
+async function pressLabel(
+  renderer: ReactTestRenderer.ReactTestRenderer,
+  accessibilityLabel: string,
+): Promise<void> {
+  const target = renderer.root.findByProps({ accessibilityLabel });
+  await act(async () => target.props.onPress());
+}
+
+function entryRowLabels(renderer: ReactTestRenderer.ReactTestRenderer): string[] {
+  return renderer.root
+    .findAll(
+      node =>
+        typeof node.props.accessibilityLabel === 'string' &&
+        /^Edit .* entry from /.test(node.props.accessibilityLabel) &&
+        typeof node.props.onPress === 'function',
       { deep: false },
     )
     .map(node => node.props.accessibilityLabel as string);
@@ -201,6 +243,114 @@ describe('HistoryScreen', () => {
     const retry = renderer.root.findByProps({ accessibilityLabel: 'Try again' });
     await act(async () => retry.props.onPress());
     expect(dayRowLabels(renderer)[0]).toBe('Today: 750 ml');
+  });
+
+  describe('day detail', () => {
+    it('opens a day with entries and lists them newest first with the day total', async () => {
+      const renderer = await mount(seededRepository());
+      await openDay(renderer, 'Sun, May 31');
+
+      expect(textOf(renderer)).toContain('Total: 2,000 ml');
+      const labels = entryRowLabels(renderer);
+      expect(labels).toHaveLength(2);
+      expect(labels[0]).toContain('500 ml');
+      expect(labels[1]).toContain('1,500 ml');
+    });
+
+    it('does not open a day with nothing logged', async () => {
+      const renderer = await mount(seededRepository());
+      const emptyRow = dayRow(renderer, 'Mon, Jun 1');
+
+      expect(emptyRow.props.disabled).toBe(true);
+      expect(emptyRow.props.accessibilityRole).toBeUndefined();
+    });
+
+    it('goes back to the history list', async () => {
+      const renderer = await mount(seededRepository());
+      await openDay(renderer, 'Sun, May 31');
+      await pressLabel(renderer, 'Back to history');
+
+      expect(textOf(renderer)).toContain('Last 7 days');
+      expect(dayRowLabels(renderer)).toHaveLength(7);
+    });
+
+    it('changes an entry from a past day and shows the new total back in the list', async () => {
+      const repository = seededRepository();
+      const renderer = await mount(repository);
+      await openDay(renderer, 'Sun, May 31');
+      const row = renderer.root.find(
+        node =>
+          typeof node.props.accessibilityLabel === 'string' &&
+          node.props.accessibilityLabel.startsWith('Edit 500 ml entry') &&
+          typeof node.props.onPress === 'function',
+      );
+      await act(async () => row.props.onPress());
+      const input = renderer.root.findByProps({ accessibilityLabel: 'Amount in millilitres' });
+      await act(async () => input.props.onChangeText('250'));
+      await pressLabel(renderer, 'Save');
+      expect(textOf(renderer)).toContain('Total: 1,750 ml');
+
+      await pressLabel(renderer, 'Back to history');
+      expect(dayRowLabels(renderer)).toContain('Sun, May 31: 1,750 ml');
+      expect(repository.entries.map(entry => entry.value).sort((a, b) => a - b)).toEqual([
+        250, 750, 900, 1000, 1500,
+      ]);
+    });
+
+    it('deleting the last entry empties the day, which then shows "No entries"', async () => {
+      const repository = createInMemoryWaterRepository({
+        entries: [createWaterEntry(400, new Date(2026, 4, 31, 9))],
+      });
+      const renderer = await mount(repository);
+      await openDay(renderer, 'Sun, May 31');
+      const row = renderer.root.find(
+        node =>
+          typeof node.props.accessibilityLabel === 'string' &&
+          node.props.accessibilityLabel.startsWith('Edit 400 ml entry') &&
+          typeof node.props.onPress === 'function',
+      );
+      await act(async () => row.props.onPress());
+      await pressLabel(renderer, 'Delete');
+
+      expect(textOf(renderer)).toContain('No entries for this day.');
+      expect(textOf(renderer)).toContain('Total: 0 ml');
+
+      await pressLabel(renderer, 'Back to history');
+      expect(dayRowLabels(renderer)).toContain('Sun, May 31: No entries');
+    });
+
+    it('shows an error with a retry when the day cannot be loaded, then recovers', async () => {
+      const repository = seededRepository();
+      const renderer = await mount(repository);
+      repository.failReads = true;
+      await openDay(renderer, 'Sun, May 31');
+      expect(textOf(renderer)).toContain('We could not load your data');
+
+      repository.failReads = false;
+      await pressLabel(renderer, 'Try again');
+      expect(textOf(renderer)).toContain('Total: 2,000 ml');
+    });
+
+    it('the Android hardware Back button returns to the list instead of leaving the tab', async () => {
+      type BackListener = Parameters<typeof BackHandler.addEventListener>[1];
+      let backHandler: BackListener | undefined;
+      jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => {
+        backHandler = handler;
+        return { remove: jest.fn() };
+      });
+      const renderer = await mount(seededRepository());
+      await openDay(renderer, 'Sun, May 31');
+      expect(textOf(renderer)).toContain('Total: 2,000 ml');
+
+      let handled: boolean | null | undefined;
+      await act(async () => {
+        handled = backHandler?.({} as Parameters<BackListener>[0]);
+      });
+
+      expect(handled).toBe(true);
+      expect(textOf(renderer)).toContain('Last 7 days');
+      jest.restoreAllMocks();
+    });
   });
 
   it('moves to the new day after midnight', async () => {

@@ -57,6 +57,11 @@ export const en = {
     chartBestDay: (day: string, amount: string): string =>
       `Highest day: ${day}, ${amount}.`,
     chartNoData: 'Nothing logged.',
+    dayRowHint: 'Shows the entries for this day',
+    back: 'Back',
+    backAccessibilityLabel: 'Back to history',
+    dayTotal: (amount: string): string => `Total: ${amount}`,
+    dayEmpty: 'No entries for this day.',
     dayRow: (day: string, amount: string): string => `${day}: ${amount}`,
   },
   entries: {

@@ -10,6 +10,7 @@ import {
   getQuickAddAmountsMl,
   getSaveFailureMessage,
   UndoSnackbar,
+  useCurrentLocalDate,
   useWaterDialog,
   useWaterLog,
   useWaterReminder,
@@ -41,9 +42,16 @@ const keyExtractor = (entry: WaterEntry): string => entry.id;
 export function HomeScreen(): React.JSX.Element {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const waterLog = useWaterLog(useWaterRepository());
-  const { state, todayTotalMl, todayEntries, undoableEntry, addWater, undoLastAdd, reload } =
-    waterLog;
+  const waterLog = useWaterLog(useWaterRepository(), useCurrentLocalDate());
+  const {
+    state,
+    dayTotalMl: todayTotalMl,
+    dayEntries: todayEntries,
+    undoableEntry,
+    addWater,
+    undoLastAdd,
+    reload,
+  } = waterLog;
   const unitSystem = state.status === 'ready' ? state.unitSystem : PLACEHOLDER_UNIT_SYSTEM;
   const { modalProps, openCustomAmount, openEdit, openGoal } = useWaterDialog(
     waterLog,
