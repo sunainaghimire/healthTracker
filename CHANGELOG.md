@@ -12,6 +12,7 @@ All notable changes to HealthTracker. Versions follow semantic versioning once r
 - Units: show water in ml or fl oz. Amounts are always stored in ml and rounded only for display.
 - Entries, goal and unit choice are saved on the device in SQLite, with versioned migrations.
 - History tab: the last 7 or 30 days as bars with a goal line, a text summary for screen readers, and a day list.
+- Day detail: tap a day in History to change or delete its entries.
 - Optional hourly reminder as an in-app alert (off by default, shown only while the app is open).
 - Loading and error states with a retry on every screen.
 - GitHub Actions: CI (lint, typecheck, tests, audit) and iOS simulator screenshots, each with branch toggles.
@@ -24,5 +25,5 @@ All notable changes to HealthTracker. Versions follow semantic versioning once r
 
 ### Not yet
 
-- Day Detail (editing past days) and local notifications for reminders.
+- Local notifications for reminders, and adding an entry to a past day.
 - Verification on a physical device or simulator.

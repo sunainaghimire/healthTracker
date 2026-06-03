@@ -24,7 +24,7 @@ Early development. Only the **water log** exists so far; steps, weight, sleep, m
 | History                  | Done: Home and History tabs; last 7 or 30 days as bars, a text summary and a day list  |
 | Midnight rollover        | Done: Home and History move to the new day, also when the app returns to the foreground |
 | Reminder                 | In-app alert only: hourly, off by default, only while the app is open                  |
-| Day detail               | Not started: past days cannot be edited yet                                            |
+| Day detail               | Done: tap a day in History to change or delete its entries                             |
 | Local notifications      | Not started                                                                            |
 
 Details and build order: [`docs/feature/water-log/breakdown.md`](docs/feature/water-log/breakdown.md).
@@ -46,10 +46,52 @@ bundle install
 bundle exec pod install --project-directory=ios
 ```
 
+## Run the app
+
+The app talks to **Metro**, the JavaScript dev server, on **port 8081** (React Native's default; this project does not
+change it). Start Metro first and leave it running, then build and launch the app from a second terminal.
+
+```sh
+# Terminal 1: Metro on port 8081
+npm start
+
+# Terminal 2: pick one
+npm run android     # Android emulator or a USB-connected device
+npm run ios         # iOS simulator (macOS only)
+```
+
+**Android**
+
+- Start an emulator from Android Studio (Device Manager) or plug in a device with USB debugging on, then run
+  `npm run android`. The first build is slow (several minutes).
+- `npm run android` forwards the port for you (`adb reverse tcp:8081 tcp:8081`). If the app shows a red "Could not
+  connect to development server" screen, run that command yourself, or open the dev menu (`Ctrl + M` in the emulator),
+  choose **Settings → Debug server host & port** and enter `10.0.2.2:8081` for an emulator, or your computer's IP and
+  `:8081` for a Wi-Fi device.
+- Target a specific device with `npm run android -- --device "<name>"`; `adb devices` lists what is connected.
+
+**iOS** (needs a Mac with Xcode; see the iOS setup above)
+
+- Run `npm run ios`. The simulator reaches Metro at `localhost:8081`.
+- Pick a simulator with `npm run ios -- --simulator "iPhone 16"`, or list them with `npm run ios -- --list-devices`.
+- On a physical iPhone, run it from Xcode (open `ios/healthTracker.xcworkspace`), keep the phone on the same Wi-Fi as
+  the computer, and set the bundler address in the dev menu to `<computer IP>:8081`.
+
+**If port 8081 is already in use**, use another one in all three places:
+
+```sh
+npm start -- --port 8082
+npm run android -- --port 8082
+npm run ios -- --port 8082
+```
+
+Reload with `R` `R` (Android) or `R` in the iOS simulator; open the dev menu with `Ctrl + M` (Android) or `Cmd + D`
+(iOS simulator). If the app behaves oddly after changing dependencies, restart Metro with `npm start -- --reset-cache`.
+
 ## Commands
 
 ```sh
-npm start          # Metro dev server
+npm start          # Metro dev server (port 8081)
 npm run android    # build and run on Android emulator or device
 npm run ios        # build and run on iOS simulator or device
 npm run lint       # ESLint
@@ -79,7 +121,7 @@ Feature-based layout. Logic lives in hooks and services; components only render.
 App.tsx                      # providers: safe area, database gate, tabs
 src/
 ├── navigation/              # bottom tabs (Home, History)
-├── screens/                 # compose features into screens (Home, History, DatabaseGate)
+├── screens/                 # compose features into screens (Home, History, DayDetail, DatabaseGate)
 ├── components/              # shared presentational UI (ScreenMessage)
 ├── db/                      # SQLite client, migrations, repository implementation
 ├── features/
