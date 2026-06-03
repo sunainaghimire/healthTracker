@@ -6,8 +6,9 @@ name: iOS screenshots
 #
 # Toggles: set these under Settings > Secrets and variables > Actions > Variables.
 #   IOS_ENABLED_MAIN     'false' turns it off for pushes to main (default: on)
-#   IOS_ENABLED_FEATURE  'true' turns it on for every other branch (default: off,
-#                        because macOS builds are slow and use more free minutes)
+#   IOS_ENABLED_FEATURE  'false' turns it off for every other branch (default: on, so
+#                        pushing a feature branch builds iOS; set it to false if
+#                        macOS builds use too many of your free minutes)
 # Manual runs (Run workflow) ignore the toggles.
 on:
   workflow_dispatch:
@@ -49,7 +50,7 @@ jobs:
           elif [ "$BRANCH" = "main" ]; then
             if [ "$MAIN_ENABLED" = "false" ]; then enabled=false; else enabled=true; fi
           else
-            if [ "$FEATURE_ENABLED" = "true" ]; then enabled=true; else enabled=false; fi
+            if [ "$FEATURE_ENABLED" = "false" ]; then enabled=false; else enabled=true; fi
           fi
           echo "iOS screenshots enabled for '$BRANCH' ($EVENT): $enabled"
           echo "enabled=$enabled" >> "$GITHUB_OUTPUT"

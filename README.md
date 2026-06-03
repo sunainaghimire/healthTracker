@@ -169,7 +169,7 @@ Two GitHub Actions workflows run on every push. Each can be switched on or off s
 | `ci.yml`                          | Lint, typecheck, tests with coverage, `npm audit` (high severity) | `CI_ENABLED_MAIN`     | on; set `false` to turn off |
 |                                   |                                                                 | `CI_ENABLED_FEATURE`  | on; set `false` to turn off |
 | `ios-screenshots.yml`             | Builds the iOS simulator app on macOS and uploads screenshots   | `IOS_ENABLED_MAIN`    | on; set `false` to turn off |
-|                                   |                                                                 | `IOS_ENABLED_FEATURE` | off; set `true` to turn on  |
+|                                   |                                                                 | `IOS_ENABLED_FEATURE` | on; set `false` to turn off |
 
 There is no store deployment yet. The iOS screenshots artifact is the only delivery step. macOS runners are free for
 public repositories only.
