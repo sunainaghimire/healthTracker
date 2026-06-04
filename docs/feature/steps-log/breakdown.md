@@ -82,3 +82,9 @@ Source: `CLAUDE.md` and `CONTEXT.md` (sections 3, 4, 8, 9, 14).
 - How is "the user edits it" tracked? A flag on the entry, or a separate manual entry that overrides the imported one?
 - Can a day have both a manual and an imported entry, or does the edit replace the imported row?
 - Is the default goal of 8,000 final? (CONTEXT.md treats defaults as editable starting suggestions.)
+
+## 10. Decisions (confirmed)
+
+- A manual edit replaces the imported row for that day; a day never holds both.
+- Goal default is 8,000, editable within 500 to 100,000 steps.
+- `health-sync` must skip days the user has edited, or a re-import would overwrite the edit.
