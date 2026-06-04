@@ -168,11 +168,25 @@ Two GitHub Actions workflows run on every push. Each can be switched on or off s
 |-----------------------------------|-----------------------------------------------------------------|-----------------------|---------|
 | `ci.yml`                          | Lint, typecheck, tests with coverage, `npm audit` (high severity) | `CI_ENABLED_MAIN`     | on; set `false` to turn off |
 |                                   |                                                                 | `CI_ENABLED_FEATURE`  | on; set `false` to turn off |
-| `ios-screenshots.yml`             | Builds the iOS simulator app on macOS and uploads screenshots   | `IOS_ENABLED_MAIN`    | on; set `false` to turn off |
+| `ios-screenshots.yml`             | Builds the iOS simulator app on macOS; uploads screenshots and a walkthrough video | `IOS_ENABLED_MAIN`    | on; set `false` to turn off |
 |                                   |                                                                 | `IOS_ENABLED_FEATURE` | on; set `false` to turn off |
 
-There is no store deployment yet. The iOS screenshots artifact is the only delivery step. macOS runners are free for
-public repositories only.
+There is no store deployment yet. The iOS artifacts are the only delivery step. macOS runners are free for public
+repositories only.
+
+### Seeing the iOS version without a Mac
+
+Open the finished "iOS screenshots" run on GitHub (Actions tab) and download these artifacts from the bottom of the page:
+
+- `ios-screenshots`: the Home screen in light and dark mode.
+- `ios-walkthrough`: `walkthrough.mov`, a screen recording of the app being used (quick-add, undo, a custom amount,
+  the History tab, a day's entries, the 30 day view). Open it with QuickTime, VLC or a browser.
+- `maestro-logs`: Maestro's own logs and failure screenshots, for when the walkthrough breaks.
+
+The walkthrough is driven by [Maestro](https://maestro.mobile.dev) (open source) using `e2e/water-log-walkthrough.yaml`,
+which finds buttons by their accessibility labels. If the walkthrough step fails, the job still passes so the screenshots
+are kept; look for the red step in the run. To run the flow yourself on a Mac with a simulator booted and the app
+installed: `maestro test e2e/water-log-walkthrough.yaml`. It is a recording, not a live app you can control.
 
 ## Differences from the target stack
 

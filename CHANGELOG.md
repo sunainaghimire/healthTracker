@@ -15,7 +15,8 @@ All notable changes to HealthTracker. Versions follow semantic versioning once r
 - Day detail: tap a day in History to change or delete its entries.
 - Optional hourly reminder as an in-app alert (off by default, shown only while the app is open).
 - Loading and error states with a retry on every screen.
-- GitHub Actions: CI (lint, typecheck, tests, audit) and iOS simulator screenshots, each with branch toggles.
+- GitHub Actions: CI (lint, typecheck, tests, audit) and an iOS simulator build with screenshots and a recorded
+  walkthrough video (driven by a Maestro flow in `e2e/`), each with branch toggles.
 - Pull request template.
 
 ### Fixed
