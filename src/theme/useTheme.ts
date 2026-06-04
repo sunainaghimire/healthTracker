@@ -1,0 +1,44 @@
+import { useColorScheme } from 'react-native';
+
+export type Theme = {
+  background: string;
+  card: string;
+  text: string;
+  textMuted: string;
+  accent: string;
+  onAccent: string;
+  track: string;
+  snackbar: string;
+  onSnackbar: string;
+  snackbarAction: string;
+};
+
+const LIGHT_THEME: Theme = {
+  background: '#F2F4F7',
+  card: '#FFFFFF',
+  text: '#101828',
+  textMuted: '#475467',
+  accent: '#0B6BCB',
+  onAccent: '#FFFFFF',
+  track: '#D0D5DD',
+  snackbar: '#101828',
+  onSnackbar: '#FFFFFF',
+  snackbarAction: '#8FC1FF',
+};
+
+const DARK_THEME: Theme = {
+  background: '#0B0F14',
+  card: '#1A2028',
+  text: '#F2F4F7',
+  textMuted: '#B0B8C4',
+  accent: '#7DB8FF',
+  onAccent: '#0B1B2B',
+  track: '#3A4452',
+  snackbar: '#E4E7EC',
+  onSnackbar: '#101828',
+  snackbarAction: '#0B5BB0',
+};
+
+export function useTheme(): Theme {
+  return useColorScheme() === 'dark' ? DARK_THEME : LIGHT_THEME;
+}

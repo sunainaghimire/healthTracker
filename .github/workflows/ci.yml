@@ -1,0 +1,81 @@
+name: CI
+
+# Runs lint, typecheck, tests and a dependency audit on every push.
+#
+# Toggles: set these under Settings > Secrets and variables > Actions > Variables.
+# A missing variable means "on".
+#   CI_ENABLED_MAIN     'false' turns CI off for pushes to main
+#   CI_ENABLED_FEATURE  'false' turns CI off for every other branch
+# Manual runs (Run workflow) ignore the toggles.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: Check branch toggle
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      enabled: ${{ steps.toggle.outputs.enabled }}
+    steps:
+      - id: toggle
+        env:
+          EVENT: ${{ github.event_name }}
+          BRANCH: ${{ github.ref_name }}
+          MAIN_ENABLED: ${{ vars.CI_ENABLED_MAIN }}
+          FEATURE_ENABLED: ${{ vars.CI_ENABLED_FEATURE }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            enabled=true
+          elif [ "$BRANCH" = "main" ]; then
+            if [ "$MAIN_ENABLED" = "false" ]; then enabled=false; else enabled=true; fi
+          else
+            if [ "$FEATURE_ENABLED" = "false" ]; then enabled=false; else enabled=true; fi
+          fi
+          echo "CI enabled for '$BRANCH' ($EVENT): $enabled"
+          echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
+
+  checks:
+    name: Lint, typecheck, test
+    needs: gate
+    if: needs.gate.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test -- --ci --coverage
+
+  audit:
+    name: Dependency audit
+    needs: gate
+    if: needs.gate.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm audit --audit-level=high
