@@ -1,0 +1,45 @@
+# Maestro flow: a short tour of the water log, recorded to video by the iOS workflow.
+# It matches buttons by their accessibility labels with patterns, so it works whether the
+# simulator's region makes the app show millilitres or fluid ounces.
+#
+# Run it yourself with a simulator booted and the app installed:
+#   maestro test e2e/water-log-walkthrough.yaml
+#
+# The app id comes from the Xcode project (org.reactjs.native.example.<product name>).
+# Update it here if the bundle identifier changes.
+appId: org.reactjs.native.example.healthTracker
+---
+# Start from a clean install so the numbers are predictable.
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Today"
+    timeout: 30000
+
+# Quick-add twice, then undo the last one.
+- tapOn: "Add [0-9.]+ .+ of water"
+- extendedWaitUntil:
+    visible: "Undo.*"
+    timeout: 5000
+- tapOn: "Add [0-9.]+ .+ of water"
+- tapOn: "Undo.*"
+
+# Add a custom amount (10 is valid in both millilitres and fluid ounces).
+- tapOn: "Add a custom amount of water"
+- tapOn: "Amount in .*"
+- inputText: "10"
+- tapOn: "Save"
+
+# Tour the History tab, open today's entries, then go back and switch to 30 days.
+- tapOn: "History.*"
+- extendedWaitUntil:
+    visible: "Last 7 days"
+    timeout: 10000
+- tapOn: "Today: .*"
+- assertVisible: "Total: .*"
+- tapOn: "Back to history"
+- tapOn: "Last 30 days"
+
+# Return to Home.
+- tapOn: "Home.*"
+- assertVisible: "Today"

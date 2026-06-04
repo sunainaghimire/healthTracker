@@ -2,7 +2,8 @@ name: iOS screenshots
 
 # Builds the app for the iOS Simulator on a macOS runner (no signing, no Apple
 # account), boots a simulator and uploads light and dark screenshots of the first
-# screen as a downloadable artifact. Free for public repositories.
+# screen, plus a screen recording of a Maestro walkthrough (e2e/), as downloadable
+# artifacts. Free for public repositories.
 #
 # Toggles: set these under Settings > Secrets and variables > Actions > Variables.
 #   IOS_ENABLED_MAIN     'false' turns it off for pushes to main (default: on)
@@ -27,6 +28,8 @@ env:
   WORKSPACE: ios/healthTracker.xcworkspace
   DERIVED_DATA: build
   SCREENSHOT_DIR: screenshots
+  VIDEO_DIR: video
+  FLOW_FILE: e2e/water-log-walkthrough.yaml
   # Time for the app to launch and render before taking a screenshot.
   RENDER_WAIT_SECONDS: 10
 
@@ -137,3 +140,51 @@ jobs:
           name: ios-screenshots
           path: ${{ env.SCREENSHOT_DIR }}
           if-no-files-found: error
+
+      # Maestro (open source) taps through the app by accessibility label while the simulator records.
+      # The installer is downloaded at run time, so the newest Maestro release is used.
+      - name: Install Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      # Allowed to fail so the screenshots above are kept; the step shows red if the flow breaks.
+      - name: Record a walkthrough video
+        id: walkthrough
+        continue-on-error: true
+        timeout-minutes: 20
+        run: |
+          UDID="${{ steps.simulator.outputs.udid }}"
+          mkdir -p "$VIDEO_DIR"
+          xcrun simctl ui "$UDID" appearance light
+          xcrun simctl terminate "$UDID" "${{ steps.app.outputs.bundle_id }}" || true
+
+          xcrun simctl io "$UDID" recordVideo --codec h264 --force "$VIDEO_DIR/walkthrough.mov" &
+          RECORDER_PID=$!
+          sleep 3
+
+          set +e
+          maestro --device "$UDID" test "$FLOW_FILE"
+          FLOW_STATUS=$?
+          set -e
+
+          sleep 2
+          kill -INT "$RECORDER_PID" || true
+          wait "$RECORDER_PID" || true
+          exit "$FLOW_STATUS"
+
+      - name: Upload walkthrough video
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-walkthrough
+          path: ${{ env.VIDEO_DIR }}
+          if-no-files-found: ignore
+
+      - name: Upload Maestro logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: maestro-logs
+          path: ~/.maestro/tests
+          if-no-files-found: ignore
