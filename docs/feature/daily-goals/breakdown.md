@@ -1,0 +1,76 @@
+# Daily goals: feature breakdown
+
+Source: `CLAUDE.md` and `CONTEXT.md` (sections 3, 4, 5, 6, 7, 8, 11).
+
+## 1. Behavior
+
+- **Per-metric target:** water, steps, sleep have a default goal. Weight has an optional target. Mood has no goal.
+- **Defaults:** water 2,000 ml, steps 8,000, sleep 480 min. They are editable starting suggestions, never medical
+  recommendations, and copy must not imply otherwise.
+- **Edit:** Settings, Goals, change a value. Home reflects it instantly.
+- **Validation:** a goal must be positive and sit inside a sensible bound for its metric. Out-of-range values are
+  rejected with a friendly message and not stored.
+- **Progress:** capped visually at 100%, but the real value is still shown.
+- **Units:** the editor shows the user's unit system (ml / fl oz, kg / lb). Storage is canonical.
+
+## 2. Data
+
+- **Goal:** `type` (metric), `target` (canonical unit), `updatedAt`. One row per metric.
+- **Defaults:** constants in `config`, written on first launch or resolved when no row exists.
+- **Units:** target stored in ml, count, minutes, kg. Converted at display only.
+
+## 3. Layers
+
+| Layer      | Location                     | Job                                                        |
+|------------|------------------------------|------------------------------------------------------------|
+| Schema     | `features/goals/schema.ts`   | Validation per metric, inferred types                      |
+| Repository | `db/`                        | `getGoals`, `setGoal`                                      |
+| Service    | `features/goals/services/`   | Pure rules: defaults, bounds, progress ratio and cap       |
+| Hooks      | `features/goals/hooks/`      | `useGoals`, `useGoalProgress`                              |
+| Components | `features/goals/components/` | `GoalRow`, goal editor dialog                              |
+| Units      | `lib/units`                  | Display conversion                                         |
+| Routes     | `app/`                       | Thin composition only                                      |
+
+## 4. Screens and states
+
+- **Settings, Goals:** one row per metric with the current target; tap to edit.
+- **Edit dialog:** numeric input, unit label, save, reset to default.
+- **Every screen:** loading, empty (defaults shown), and error states.
+
+## 5. Edge cases
+
+- Switching unit systems with existing goals (never store converted values)
+- Goal changed mid-day (Home updates immediately; History uses the current goal)
+- Goal of zero or very large values
+- Weight target left unset
+- App killed mid-write
+
+## 6. Accessibility and privacy
+
+- 44×44 pt touch targets, labels and roles, font scaling, light and dark mode.
+- All strings through i18n. No guilt copy when a goal is missed.
+- Goals are stored locally only.
+
+## 7. Tests
+
+- **Unit:** defaults, per-metric bounds, progress ratio and cap, unit round trips.
+- **Component:** editing a goal updates Home, invalid value shows an error, reset restores the default.
+- **E2E (Maestro):** change a goal in Settings and see Home reflect it.
+
+## 8. Build order and status
+
+| # | Step                          | Status      |
+|---|-------------------------------|-------------|
+| 1 | Types, defaults, bounds       | Not started |
+| 2 | Repository and migration      | Not started |
+| 3 | Progress service              | Not started |
+| 4 | Hooks                         | Not started |
+| 5 | Settings goals UI and dialog  | Not started |
+
+Note: the `feature/water-log` branch already implements an editable water goal; reconcile with it before starting.
+
+## 9. Open questions
+
+- What are the allowed bounds for each goal? (The water-log breakdown assumes 250 to 10,000 ml; not in the spec.)
+- Should History show the goal that applied on each past day, or only the current goal?
+- Should the weight target be shown on Home progress, given weight change is meant to stay neutral?
