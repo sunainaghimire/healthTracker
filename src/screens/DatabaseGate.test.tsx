@@ -1,9 +1,14 @@
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import { Text } from 'react-native';
 import { createInMemoryWaterRepository } from '../features/entries/testing/inMemoryWaterRepository';
-import { DatabaseGate } from './DatabaseGate';
+import { createInMemoryStepsRepository } from '../features/steps/testing/inMemoryStepsRepository';
+import { DatabaseGate, type Repositories } from './DatabaseGate';
 
 jest.mock('../lib/logger');
+
+function createRepositories(): Repositories {
+  return { water: createInMemoryWaterRepository(), steps: createInMemoryStepsRepository() };
+}
 
 function textOf(renderer: ReactTestRenderer.ReactTestRenderer): string {
   return JSON.stringify(renderer.toJSON());
@@ -12,16 +17,15 @@ function textOf(renderer: ReactTestRenderer.ReactTestRenderer): string {
 describe('DatabaseGate', () => {
   it('shows a loading state, then the app once the database is open', async () => {
     let finishOpening!: () => void;
-    const repository = createInMemoryWaterRepository();
-    const openRepository = (): Promise<typeof repository> =>
+    const openRepository = (): Promise<Repositories> =>
       new Promise(resolve => {
-        finishOpening = () => resolve(repository);
+        finishOpening = () => resolve(createRepositories());
       });
 
     let renderer!: ReactTestRenderer.ReactTestRenderer;
     await act(async () => {
       renderer = ReactTestRenderer.create(
-        <DatabaseGate openRepository={openRepository}>
+        <DatabaseGate openRepositories={openRepository}>
           <Text>App content</Text>
         </DatabaseGate>,
       );
@@ -34,16 +38,15 @@ describe('DatabaseGate', () => {
   });
 
   it('shows an error with a retry when the database cannot be opened, then recovers', async () => {
-    const repository = createInMemoryWaterRepository();
     const openRepository = jest
       .fn()
       .mockRejectedValueOnce(new Error('disk full'))
-      .mockResolvedValue(repository);
+      .mockResolvedValue(createRepositories());
 
     let renderer!: ReactTestRenderer.ReactTestRenderer;
     await act(async () => {
       renderer = ReactTestRenderer.create(
-        <DatabaseGate openRepository={openRepository}>
+        <DatabaseGate openRepositories={openRepository}>
           <Text>App content</Text>
         </DatabaseGate>,
       );

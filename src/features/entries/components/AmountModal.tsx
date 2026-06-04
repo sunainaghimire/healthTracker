@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Modal,
+  type KeyboardTypeOptions,
   Platform,
   Pressable,
   StyleSheet,
@@ -20,6 +21,8 @@ export type AmountModalProps = {
   /** Names the input for screen readers, for example "Amount in millilitres". */
   inputLabel: string;
   unitLabel: string;
+  /** Defaults to a decimal pad; pass `number-pad` for whole numbers. */
+  keyboardType?: KeyboardTypeOptions;
   initialText: string;
   /** Returns an error message to show, or null when the value was accepted. */
   onSubmit: (text: string) => Promise<string | null>;
@@ -33,6 +36,7 @@ export function AmountModal({
   title,
   inputLabel,
   unitLabel,
+  keyboardType = 'decimal-pad',
   initialText,
   onSubmit,
   onCancel,
@@ -66,7 +70,7 @@ export function AmountModal({
             <TextInput
               autoFocus
               accessibilityLabel={inputLabel}
-              keyboardType="decimal-pad"
+              keyboardType={keyboardType}
               value={text}
               onChangeText={setText}
               onSubmitEditing={handleSave}

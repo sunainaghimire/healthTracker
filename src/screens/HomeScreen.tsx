@@ -19,6 +19,7 @@ import {
   type SaveWaterResult,
   type WaterEntry,
 } from '../features/entries';
+import { StepsSection } from '../features/steps';
 import { en } from '../i18n/en';
 import type { UnitSystem } from '../lib/units';
 import { useTheme } from '../theme/useTheme';
@@ -114,6 +115,7 @@ export function HomeScreen(): React.JSX.Element {
         onToggleReminder={setIsReminderEnabled}
         onToggleImperialUnits={handleToggleImperialUnits}
       />
+      <StepsSection />
       {todayEntries.length > 0 && (
         <Text accessibilityRole="header" style={[styles.sectionTitle, { color: theme.text }]}>
           {en.entries.sectionTitle}
