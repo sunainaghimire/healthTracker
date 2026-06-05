@@ -1,11 +1,11 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ProgressBar } from '../../../components/ProgressBar';
 import { en } from '../../../i18n/en';
 import { useTheme } from '../../../theme/useTheme';
 import { formatSteps, getSourceLabel } from '../services/stepsFormat';
 import type { StepsSource } from '../types';
 
 const MIN_TOUCH_TARGET = 48;
-const PROGRESS_MAX_PERCENT = 100;
 
 type Props = {
   steps: number;
@@ -28,7 +28,6 @@ export function StepsCard({
 }: Props): React.JSX.Element {
   const theme = useTheme();
   const summary = en.steps.progress(formatSteps(steps), formatSteps(goal));
-  const progressPercent = Math.round(progress * PROGRESS_MAX_PERCENT);
   const sourceLabel = source === null ? null : getSourceLabel(source);
   const hasSteps = source !== null;
 
@@ -49,16 +48,7 @@ export function StepsCard({
           </Text>
         </Pressable>
       </View>
-      <View
-        accessible
-        accessibilityRole="progressbar"
-        accessibilityLabel={summary}
-        accessibilityValue={{ min: 0, max: PROGRESS_MAX_PERCENT, now: progressPercent }}
-        style={[styles.track, { backgroundColor: theme.track }]}>
-        <View
-          style={[styles.fill, { backgroundColor: theme.accent, width: `${progressPercent}%` }]}
-        />
-      </View>
+      <ProgressBar progress={progress} label={summary} />
       {sourceLabel !== null && (
         <Text style={[styles.hint, { color: theme.textMuted }]}>{sourceLabel}</Text>
       )}
@@ -90,8 +80,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   textButtonLabel: { fontSize: 16, fontWeight: '600' },
-  track: { height: 12, borderRadius: 6, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: 6 },
   hint: { fontSize: 14 },
   button: {
     minHeight: MIN_TOUCH_TARGET,

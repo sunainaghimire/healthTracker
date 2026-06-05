@@ -25,6 +25,11 @@ function HistoryTab(): React.JSX.Element {
   return <HistoryScreen isActive={useIsFocused()} />;
 }
 
+/** Home picks up changes made in History (for example edited entries) when its tab is shown again. */
+function HomeTab(): React.JSX.Element {
+  return <HomeScreen isActive={useIsFocused()} />;
+}
+
 const renderNoIcon = (): null => null;
 
 export function AppTabs(): React.JSX.Element {
@@ -53,7 +58,7 @@ export function AppTabs(): React.JSX.Element {
           tabBarIcon: renderNoIcon,
           tabBarLabelStyle: { fontSize: 16, fontWeight: '600' },
         }}>
-        <Tab.Screen name="Home" component={HomeScreen} options={{ title: en.tabs.home }} />
+        <Tab.Screen name="Home" component={HomeTab} options={{ title: en.tabs.home }} />
         <Tab.Screen name="History" component={HistoryTab} options={{ title: en.tabs.history }} />
       </Tab.Navigator>
     </NavigationContainer>

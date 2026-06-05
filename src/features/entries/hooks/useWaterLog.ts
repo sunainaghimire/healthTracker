@@ -16,13 +16,15 @@ export type WaterLog = WaterActions & {
   undoableEntry: WaterEntry | null;
   undoLastAdd: () => Promise<void>;
   reload: () => void;
+  /** Loads again without a loading state, so the screen does not flash. */
+  refresh: () => void;
 };
 
 const NO_ENTRIES: WaterEntry[] = [];
 
 /** The log for one local day (`YYYY-MM-DD`): today on Home, or any past day in Day Detail. */
 export function useWaterLog(repository: WaterRepository, localDate: string): WaterLog {
-  const { state, setState, reload } = useWaterLogData(repository, localDate);
+  const { state, setState, reload, refresh } = useWaterLogData(repository, localDate);
   const { undoableId, openUndoWindow, closeUndoWindow } = useUndoWindow();
   const actions = useWaterActions(repository, setState, openUndoWindow);
 
@@ -44,5 +46,5 @@ export function useWaterLog(repository: WaterRepository, localDate: string): Wat
     [entries, undoableId],
   );
 
-  return { ...actions, state, dayTotalMl, dayEntries, undoableEntry, undoLastAdd, reload };
+  return { ...actions, state, dayTotalMl, dayEntries, undoableEntry, undoLastAdd, reload, refresh };
 }

@@ -1,4 +1,5 @@
 import { StyleSheet, Switch, Text, Pressable, View } from 'react-native';
+import { ProgressBar } from '../../../components/ProgressBar';
 import { en } from '../../../i18n/en';
 import type { UnitSystem } from '../../../lib/units';
 import { useTheme } from '../../../theme/useTheme';
@@ -10,7 +11,6 @@ import {
 } from '../services/waterFormat';
 
 const MIN_TOUCH_TARGET = 48;
-const PROGRESS_MAX_PERCENT = 100;
 
 type Props = {
   totalMl: number;
@@ -46,7 +46,6 @@ export function WaterCard({
     formatWaterNumber(goalMl, unitSystem),
     getUnitLabel(unitSystem),
   );
-  const progressPercent = Math.round(progress * PROGRESS_MAX_PERCENT);
 
   return (
     <View style={[styles.card, { backgroundColor: theme.card }]}>
@@ -65,19 +64,7 @@ export function WaterCard({
           </Text>
         </Pressable>
       </View>
-      <View
-        accessible
-        accessibilityRole="progressbar"
-        accessibilityLabel={summary}
-        accessibilityValue={{ min: 0, max: PROGRESS_MAX_PERCENT, now: progressPercent }}
-        style={[styles.track, { backgroundColor: theme.track }]}>
-        <View
-          style={[
-            styles.fill,
-            { backgroundColor: theme.accent, width: `${progressPercent}%` },
-          ]}
-        />
-      </View>
+      <ProgressBar progress={progress} label={summary} />
       {totalMl === 0 && (
         <Text style={[styles.hint, { color: theme.textMuted }]}>{en.water.emptyHint}</Text>
       )}
@@ -149,8 +136,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   textButtonLabel: { fontSize: 16, fontWeight: '600' },
-  track: { height: 12, borderRadius: 6, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: 6 },
   hint: { fontSize: 14 },
   buttons: { flexDirection: 'row', gap: 12 },
   button: {
