@@ -11,6 +11,7 @@ import {
   getSaveFailureMessage,
   UndoSnackbar,
   useCurrentLocalDate,
+  useRefreshWhenActive,
   useWaterDialog,
   useWaterLog,
   useWaterReminder,
@@ -21,6 +22,7 @@ import {
 } from '../features/entries';
 import { StepsSection } from '../features/steps';
 import { en } from '../i18n/en';
+import { formatLongDate } from '../lib/format';
 import type { UnitSystem } from '../lib/units';
 import { useTheme } from '../theme/useTheme';
 
@@ -40,10 +42,17 @@ function showSaveFailure(result: SaveWaterResult, unitSystem: UnitSystem): void 
 
 const keyExtractor = (entry: WaterEntry): string => entry.id;
 
-export function HomeScreen(): React.JSX.Element {
+type Props = {
+  /** True while the Home tab is showing; today's data refreshes quietly each time it becomes true again. */
+  isActive?: boolean;
+};
+
+export function HomeScreen({ isActive = true }: Props): React.JSX.Element {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const waterLog = useWaterLog(useWaterRepository(), useCurrentLocalDate());
+  const today = useCurrentLocalDate();
+  const waterLog = useWaterLog(useWaterRepository(), today);
+  useRefreshWhenActive(isActive, waterLog.refresh);
   const {
     state,
     dayTotalMl: todayTotalMl,
@@ -102,6 +111,7 @@ export function HomeScreen(): React.JSX.Element {
       <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>
         {en.home.title}
       </Text>
+      <Text style={[styles.date, { color: theme.textMuted }]}>{formatLongDate(today)}</Text>
       <WaterCard
         totalMl={todayTotalMl}
         goalMl={state.goalMl}
@@ -115,7 +125,7 @@ export function HomeScreen(): React.JSX.Element {
         onToggleReminder={setIsReminderEnabled}
         onToggleImperialUnits={handleToggleImperialUnits}
       />
-      <StepsSection />
+      <StepsSection isActive={isActive} />
       {todayEntries.length > 0 && (
         <Text accessibilityRole="header" style={[styles.sectionTitle, { color: theme.text }]}>
           {en.entries.sectionTitle}
@@ -160,6 +170,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: SCREEN_PADDING },
   header: { gap: SCREEN_PADDING, marginBottom: SCREEN_PADDING },
   title: { fontSize: 32, fontWeight: '700' },
+  date: { fontSize: 18, marginTop: -ROW_GAP },
   sectionTitle: { fontSize: 20, fontWeight: '600' },
   rowSeparator: { height: ROW_GAP },
   snackbarSlot: {

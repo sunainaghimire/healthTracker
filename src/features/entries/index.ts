@@ -6,6 +6,7 @@ export { WATER_DEFAULT_GOAL_ML } from './constants';
 export { getSaveFailureMessage } from './hooks/saveFailureMessage';
 export { useCurrentLocalDate } from './hooks/useCurrentLocalDate';
 export type { SaveWaterResult } from './hooks/useWaterActions';
+export { useRefreshWhenActive } from './hooks/useRefreshWhenActive';
 export { useWaterDialog } from './hooks/useWaterDialog';
 export { useWaterLog } from './hooks/useWaterLog';
 export { useWaterReminder } from './hooks/useWaterReminder';

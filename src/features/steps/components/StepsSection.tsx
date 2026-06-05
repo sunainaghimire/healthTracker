@@ -1,7 +1,12 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { en } from '../../../i18n/en';
 import { useTheme } from '../../../theme/useTheme';
-import { AmountModal, calculateProgress, useCurrentLocalDate } from '../../entries';
+import {
+  AmountModal,
+  calculateProgress,
+  useCurrentLocalDate,
+  useRefreshWhenActive,
+} from '../../entries';
 import { useStepsDialog } from '../hooks/useStepsDialog';
 import { useStepsLog } from '../hooks/useStepsLog';
 import { useStepsRepository } from '../StepsRepositoryContext';
@@ -9,12 +14,18 @@ import { StepsCard } from './StepsCard';
 
 const MIN_TOUCH_TARGET = 48;
 
+type Props = {
+  /** True while Home is showing; steps refresh quietly each time it becomes true again. */
+  isActive?: boolean;
+};
+
 /** Today's steps on Home: the progress card plus its loading and error states and the entry dialog. */
-export function StepsSection(): React.JSX.Element {
+export function StepsSection({ isActive = true }: Props): React.JSX.Element {
   const theme = useTheme();
   const log = useStepsLog(useStepsRepository(), useCurrentLocalDate());
   const { modalProps, openSteps, openGoal } = useStepsDialog(log);
-  const { state, reload } = log;
+  const { state, reload, refresh } = log;
+  useRefreshWhenActive(isActive, refresh);
 
   if (state.status === 'loading') {
     return (

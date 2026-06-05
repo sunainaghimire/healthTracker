@@ -59,11 +59,11 @@ Source: `CLAUDE.md` and `CONTEXT.md` (sections 1, 3, 6, 7, 13, 14).
 
 | # | Step                               | Status      |
 |---|------------------------------------|-------------|
-| 1 | Theme and shared UI (Card, Progress) | Not started |
-| 2 | `useDailySummary` and `useToday`   | Not started |
-| 3 | Metric cards (as each metric lands)| Not started |
-| 4 | Mood selector and undo snackbar    | Not started |
-| 5 | Loading, empty, error states       | Not started |
+| 1 | Theme and shared UI (Card, Progress) | ProgressBar done; Card not extracted |
+| 2 | `useDailySummary` and `useToday`   | `useToday` exists (`useCurrentLocalDate`); per-metric hooks instead of a summary |
+| 3 | Metric cards (as each metric lands)| Water and steps done; weight and sleep wait on their features |
+| 4 | Mood selector and undo snackbar    | Undo snackbar done (water); mood selector waits on `mood-log` |
+| 5 | Loading, empty, error states       | Done, except skeleton cards (plain loading text) |
 
 Note: the `feature/water-log` branch already has a Home water card; reuse its patterns.
 
@@ -72,3 +72,18 @@ Note: the `feature/water-log` branch already has a Home water card; reuse its pa
 - What order do the cards appear in, and can the user reorder or hide metrics?
 - Is weight shown on Home when the user has never logged it?
 - Design files are not linked yet (CONTEXT.md lists the Figma link as unknown).
+
+## 10. Implemented so far
+
+- Date header under "Today" (`formatLongDate`), shared `ProgressBar` used by the water and steps cards.
+- Card order is fixed: water, then steps. No reorder or hide yet (open question above).
+- Home refreshes quietly when its tab is shown again (`useRefreshWhenActive`), so edits made in History appear without a
+  loading flash. A failed refresh keeps the data on screen.
+- Midnight rollover and returning to the foreground are handled by `useCurrentLocalDate`.
+
+## 11. Remaining work
+
+- Weight and sleep cards, and the mood selector, once those features exist.
+- Skeleton loading cards instead of the plain loading text, and a shared `Card` component.
+- Refresh Home when health sync finishes (needs `health-sync`).
+- Large-font check on a device, and the tests listed in section 7 (none written on request).

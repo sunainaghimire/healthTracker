@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { logger } from '../../../lib/logger';
 import { STEPS_DEFAULT_GOAL } from '../constants';
 import type { StepsRepository } from '../repository';
@@ -26,6 +26,8 @@ export type StepsLog = {
   deleteSteps: () => Promise<boolean>;
   setGoal: (steps: number) => Promise<SaveStepsResult>;
   reload: () => void;
+  /** Loads again without a loading state, so the screen does not flash. */
+  refresh: () => void;
 };
 
 async function loadStepsLog(repository: StepsRepository, localDate: string): Promise<StepsLogState> {
@@ -45,21 +47,32 @@ async function loadStepsLog(repository: StepsRepository, localDate: string): Pro
 export function useStepsLog(repository: StepsRepository, localDate: string): StepsLog {
   const [state, setState] = useState<StepsLogState>({ status: 'loading' });
   const [reloadCount, setReloadCount] = useState(0);
+  const [refreshCount, setRefreshCount] = useState(0);
+  const handledRefreshCount = useRef(0);
 
   useEffect(() => {
     let isCancelled = false;
-    setState({ status: 'loading' });
+    const isRefresh = refreshCount !== handledRefreshCount.current;
+    handledRefreshCount.current = refreshCount;
+    if (!isRefresh) {
+      setState({ status: 'loading' });
+    }
     loadStepsLog(repository, localDate).then(loaded => {
-      if (!isCancelled) {
-        setState(loaded);
+      if (isCancelled) {
+        return;
       }
+      // A failed refresh keeps what is already on screen instead of replacing it with an error.
+      setState(current =>
+        isRefresh && loaded.status === 'error' && current.status === 'ready' ? current : loaded,
+      );
     });
     return () => {
       isCancelled = true;
     };
-  }, [repository, localDate, reloadCount]);
+  }, [repository, localDate, reloadCount, refreshCount]);
 
   const reload = useCallback((): void => setReloadCount(count => count + 1), []);
+  const refresh = useCallback((): void => setRefreshCount(count => count + 1), []);
 
   const existingId = state.status === 'ready' ? state.entry?.id : undefined;
   const saveSteps = useCallback(
@@ -115,5 +128,5 @@ export function useStepsLog(repository: StepsRepository, localDate: string): Ste
     [repository],
   );
 
-  return { state, saveSteps, deleteSteps, setGoal, reload };
+  return { state, saveSteps, deleteSteps, setGoal, reload, refresh };
 }
