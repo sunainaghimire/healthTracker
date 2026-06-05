@@ -1,13 +1,18 @@
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import { Text } from 'react-native';
 import { createInMemoryWaterRepository } from '../features/entries/testing/inMemoryWaterRepository';
+import { createInMemorySettingsRepository } from '../features/settings/testing/inMemorySettingsRepository';
 import { createInMemoryStepsRepository } from '../features/steps/testing/inMemoryStepsRepository';
 import { DatabaseGate, type Repositories } from './DatabaseGate';
 
 jest.mock('../lib/logger');
 
 function createRepositories(): Repositories {
-  return { water: createInMemoryWaterRepository(), steps: createInMemoryStepsRepository() };
+  return {
+    water: createInMemoryWaterRepository(),
+    steps: createInMemoryStepsRepository(),
+    settings: createInMemorySettingsRepository(),
+  };
 }
 
 function textOf(renderer: ReactTestRenderer.ReactTestRenderer): string {

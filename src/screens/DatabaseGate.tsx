@@ -1,9 +1,15 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ScreenMessage } from '../components/ScreenMessage';
 import { initializeDatabase } from '../db';
+import { createSqliteSettingsRepository } from '../db/sqliteSettingsRepository';
 import { createSqliteStepsRepository } from '../db/sqliteStepsRepository';
 import { createSqliteWaterRepository } from '../db/sqliteWaterRepository';
 import { WaterRepositoryProvider, type WaterRepository } from '../features/entries';
+import {
+  SettingsRepositoryProvider,
+  ThemePreferenceProvider,
+  type SettingsRepository,
+} from '../features/settings';
 import { StepsRepositoryProvider, type StepsRepository } from '../features/steps';
 import { en } from '../i18n/en';
 import { logger } from '../lib/logger';
@@ -11,6 +17,7 @@ import { logger } from '../lib/logger';
 export type Repositories = {
   water: WaterRepository;
   steps: StepsRepository;
+  settings: SettingsRepository;
 };
 
 type GateState =
@@ -23,6 +30,7 @@ async function openRepositories(): Promise<Repositories> {
   return {
     water: createSqliteWaterRepository(database),
     steps: createSqliteStepsRepository(database),
+    settings: createSqliteSettingsRepository(database),
   };
 }
 
@@ -72,9 +80,14 @@ export function DatabaseGate({
       />
     );
   }
+  const { water, steps, settings } = state.repositories;
   return (
-    <WaterRepositoryProvider value={state.repositories.water}>
-      <StepsRepositoryProvider value={state.repositories.steps}>{children}</StepsRepositoryProvider>
+    <WaterRepositoryProvider value={water}>
+      <StepsRepositoryProvider value={steps}>
+        <SettingsRepositoryProvider value={settings}>
+          <ThemePreferenceProvider repository={settings}>{children}</ThemePreferenceProvider>
+        </SettingsRepositoryProvider>
+      </StepsRepositoryProvider>
     </WaterRepositoryProvider>
   );
 }
