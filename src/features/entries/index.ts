@@ -1,4 +1,4 @@
-export { AmountModal } from './components/AmountModal';
+export { AmountModal, type AmountModalProps } from './components/AmountModal';
 export { EntryRow } from './components/EntryRow';
 export { UndoSnackbar } from './components/UndoSnackbar';
 export { WaterCard } from './components/WaterCard';

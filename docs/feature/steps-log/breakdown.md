@@ -69,11 +69,11 @@ Source: `CLAUDE.md` and `CONTEXT.md` (sections 3, 4, 8, 9, 14).
 
 | # | Step                                    | Status      |
 |---|-----------------------------------------|-------------|
-| 1 | Types, constants, validation service    | Not started |
-| 2 | Repository (shared with entries)        | Not started |
-| 3 | Precedence service (imported vs. edit)  | Not started |
-| 4 | Hook and Home card                      | Not started |
-| 5 | Add/Edit modal                          | Not started |
+| 1 | Types, constants, validation service    | Done        |
+| 2 | Repository (shared with entries)        | Done        |
+| 3 | Precedence service (imported vs. edit)  | Done        |
+| 4 | Hook and Home card                      | Done        |
+| 5 | Add/Edit modal                          | Done (no time picker yet) |
 | 6 | History chart and Day Detail            | Not started |
 | 7 | Import from health store                | Depends on `health-sync` |
 
@@ -82,3 +82,26 @@ Source: `CLAUDE.md` and `CONTEXT.md` (sections 3, 4, 8, 9, 14).
 - How is "the user edits it" tracked? A flag on the entry, or a separate manual entry that overrides the imported one?
 - Can a day have both a manual and an imported entry, or does the edit replace the imported row?
 - Is the default goal of 8,000 final? (CONTEXT.md treats defaults as editable starting suggestions.)
+
+## 10. Decisions (confirmed)
+
+- A manual edit replaces the imported row for that day; a day never holds both.
+- Goal default is 8,000, editable within 500 to 100,000 steps.
+- `health-sync` must skip days the user has edited, or a re-import would overwrite the edit.
+
+## 11. Remaining work
+
+Done: build steps 1 to 5 (manual entry, goal, Home card, add/edit/delete dialog). Still to do:
+
+- **Time picker (step 5):** the add/edit dialog has no time picker yet. A day is one total, so the time only sets
+  `recordedAt`; decide whether it is worth showing at all.
+- **History chart and Day Detail (step 6):** weekly and monthly chart plus day list for steps, with a text alternative,
+  and editing or deleting a past day from Day Detail. `useStepsLog` already takes any `localDate`, so Day Detail can
+  reuse it.
+- **Import from the health store (step 7):** blocked on `health-sync`. It must skip days the user has edited (see
+  section 10), dedupe on (`source`, `externalId`), and keep manual entry working when permission is denied. The SQLite
+  repository stores `external_id` as NULL today, so imports need their own write path.
+- **Midnight rollover and timezone change:** `useCurrentLocalDate` handles the rollover on Home; check the steps card
+  after a timezone change.
+- **Tests:** none written on request. Still needed: validation bounds, precedence, progress capping, dedupe, component
+  tests, and the Maestro flow (log steps, see them in History; permission denied still allows manual entry).
