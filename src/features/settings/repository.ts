@@ -6,6 +6,9 @@ export interface SettingsRepository {
   /** The saved theme choice, or null if the user never chose (follow the device). */
   getThemePreference(): Promise<ThemePreference | null>;
   setThemePreference(preference: ThemePreference): Promise<void>;
+  /** Whether the first-launch walkthrough was finished or skipped. False if never saved. */
+  getOnboardingCompleted(): Promise<boolean>;
+  setOnboardingCompleted(): Promise<void>;
   /** Every entry, goal and setting, for export. */
   exportAll(): Promise<DataSnapshot>;
   /** Permanently deletes all entries, goals and settings in one transaction. */

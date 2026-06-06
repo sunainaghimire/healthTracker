@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useWaterRepository } from '../features/entries';
+import { useRestartOnboarding } from '../features/onboarding';
 import {
   ChoiceButton,
   DeleteConfirmModal,
@@ -35,11 +36,14 @@ export function SettingsScreen(): React.JSX.Element {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
 
+  const restartOnboarding = useRestartOnboarding();
   const handleDeleted = useCallback((): void => {
     themePreference?.reset();
     reloadUnits();
     setIsDeleteOpen(false);
-  }, [themePreference, reloadUnits]);
+    // The "finished" flag was deleted with everything else, so the walkthrough shows again.
+    restartOnboarding();
+  }, [themePreference, reloadUnits, restartOnboarding]);
   const { status: deleteStatus, deleteAll, dismiss } = useDeleteAllData(
     settingsRepository,
     handleDeleted,

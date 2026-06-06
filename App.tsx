@@ -1,5 +1,6 @@
 import { StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { OnboardingGate } from './src/features/onboarding';
 import { AppTabs } from './src/navigation/AppTabs';
 import { DatabaseGate } from './src/screens/DatabaseGate';
 import { useIsDarkTheme } from './src/theme/useTheme';
@@ -14,7 +15,9 @@ function App() {
     <SafeAreaProvider>
       <DatabaseGate>
         <ThemedStatusBar />
-        <AppTabs />
+        <OnboardingGate>
+          <AppTabs />
+        </OnboardingGate>
       </DatabaseGate>
     </SafeAreaProvider>
   );

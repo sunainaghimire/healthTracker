@@ -63,6 +63,24 @@ export const en = {
     sourceHealthKit: 'Imported from Apple Health',
     sourceHealthConnect: 'Imported from Health Connect',
   },
+  onboarding: {
+    stepOf: (current: number, total: number): string => `Step ${current} of ${total}`,
+    purposeTitle: 'Welcome to HealthTracker',
+    purposeBody: [
+      'Keep track of the small daily things: water, steps and more, all in one calm place.',
+      'Log in a couple of taps, see your day at a glance, and look back whenever you like.',
+    ],
+    privacyTitle: 'Your data stays with you',
+    privacyBody: [
+      'Everything you log is stored on this device. There is no account and nothing is sent anywhere.',
+      'You can export or delete all of it any time in Settings.',
+    ],
+    skip: 'Skip',
+    skipAccessibilityLabel: 'Skip the introduction',
+    back: 'Back',
+    next: 'Next',
+    start: 'Get started',
+  },
   settings: {
     title: 'Settings',
     unitsTitle: 'Units',
