@@ -67,11 +67,11 @@ Source: `CLAUDE.md` and `CONTEXT.md` (sections 3, 5, 6, 7, 9, 10, 11, 12).
 
 | # | Step                                     | Status      |
 |---|------------------------------------------|-------------|
-| 1 | Settings schema, defaults, persistence   | Not started |
-| 2 | Units and theme settings                 | Not started |
-| 3 | Export service and share sheet           | Not started |
-| 4 | Delete all data                          | Not started |
-| 5 | About, disclaimer, privacy link          | Not started |
+| 1 | Settings schema, defaults, persistence   | Done (theme and units in the `settings` table; no zod or AsyncStorage) |
+| 2 | Units and theme settings                 | Done |
+| 3 | Export service and share sheet           | Done (text via the built-in share sheet) |
+| 4 | Delete all data                          | Done, except cancelling reminders |
+| 5 | About, disclaimer, privacy link          | Disclaimer done; link hidden until a URL is set |
 | 6 | Entry points to Goals, Reminders, Health sync | Depends on those features |
 
 Note: the `feature/water-log` branch has unit and goal settings for water only.
@@ -82,3 +82,25 @@ Note: the `feature/water-log` branch has unit and goal settings for water only.
 - Which share and file libraries are acceptable? (Each is a new dependency; check maintenance and compatibility first.)
 - Should Export include a re-import path later? It affects the export schema versioning.
 - Expected behavior when restoring from device backup or moving to a new phone (CONTEXT.md says to confirm).
+
+## 10. Implemented so far
+
+- Settings tab with Units, Theme (system, light, dark), Export, Delete all data and About sections.
+- Export sends the text through React Native's built-in share sheet, so no new dependency and no file is written (nothing
+  to clean up). JSON holds entries, goals and settings with `schemaVersion` 1; CSV holds entries only, with commas, quotes
+  and line breaks escaped.
+- Delete all runs in one transaction (entries, goals, settings), needs the typed word DELETE, resets the theme and units
+  to the device defaults, and Home and History refresh when shown again.
+- Theme choice is applied app-wide, including the navigation bar and status bar.
+
+## 11. Remaining work
+
+- **Reminders:** the water reminder switch lives on Home and is in-memory only, so "delete cancels reminders" is not
+  wired yet. Move it into settings with `reminders`.
+- **Goals, Health sync, week start:** entry points wait on `daily-goals` and `health-sync`.
+- **Privacy policy:** set `PRIVACY_POLICY_URL` in `features/settings/constants.ts` once the hosted URL exists.
+- **Large exports:** the whole history is built as one string. If this gets slow with years of data, chunk it or write a
+  file with a file library (needs a dependency decision).
+- **Open questions:** re-import path, and restore from device backup, are still unanswered.
+- **Tests:** none written on request. Needed: JSON and CSV serialization (including escaping), delete needs the typed
+  word, unit and theme switches, export error state.

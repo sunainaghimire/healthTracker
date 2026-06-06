@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import { useColorScheme } from 'react-native';
 import {
   DarkTheme,
   DefaultTheme,
@@ -11,11 +10,13 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { en } from '../i18n/en';
 import { HistoryScreen } from '../screens/HistoryScreen';
 import { HomeScreen } from '../screens/HomeScreen';
-import { useTheme } from '../theme/useTheme';
+import { SettingsScreen } from '../screens/SettingsScreen';
+import { useIsDarkTheme, useTheme } from '../theme/useTheme';
 
 type TabParamList = {
   Home: undefined;
   History: undefined;
+  Settings: undefined;
 };
 
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -34,7 +35,7 @@ const renderNoIcon = (): null => null;
 
 export function AppTabs(): React.JSX.Element {
   const theme = useTheme();
-  const baseTheme = useColorScheme() === 'dark' ? DarkTheme : DefaultTheme;
+  const baseTheme = useIsDarkTheme() ? DarkTheme : DefaultTheme;
   const navigationTheme = useMemo<NavigationTheme>(
     () => ({
       ...baseTheme,
@@ -60,6 +61,11 @@ export function AppTabs(): React.JSX.Element {
         }}>
         <Tab.Screen name="Home" component={HomeTab} options={{ title: en.tabs.home }} />
         <Tab.Screen name="History" component={HistoryTab} options={{ title: en.tabs.history }} />
+        <Tab.Screen
+          name="Settings"
+          component={SettingsScreen}
+          options={{ title: en.tabs.settings }}
+        />
       </Tab.Navigator>
     </NavigationContainer>
   );

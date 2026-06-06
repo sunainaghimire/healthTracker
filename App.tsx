@@ -1,15 +1,19 @@
-import { StatusBar, useColorScheme } from 'react-native';
+import { StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppTabs } from './src/navigation/AppTabs';
 import { DatabaseGate } from './src/screens/DatabaseGate';
+import { useIsDarkTheme } from './src/theme/useTheme';
+
+/** Needs to sit inside the gate so it follows the user's theme choice. */
+function ThemedStatusBar(): React.JSX.Element {
+  return <StatusBar barStyle={useIsDarkTheme() ? 'light-content' : 'dark-content'} />;
+}
 
 function App() {
-  const isDarkMode = useColorScheme() === 'dark';
-
   return (
     <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
       <DatabaseGate>
+        <ThemedStatusBar />
         <AppTabs />
       </DatabaseGate>
     </SafeAreaProvider>

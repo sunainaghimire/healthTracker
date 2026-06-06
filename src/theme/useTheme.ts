@@ -1,4 +1,5 @@
 import { useColorScheme } from 'react-native';
+import { useThemePreference } from './ThemePreferenceContext';
 
 export type Theme = {
   background: string;
@@ -39,6 +40,13 @@ const DARK_THEME: Theme = {
   snackbarAction: '#0B5BB0',
 };
 
+/** Whether the app is showing dark colors, from the user's theme choice or else the device setting. */
+export function useIsDarkTheme(): boolean {
+  const deviceScheme = useColorScheme();
+  const preference = useThemePreference()?.preference ?? 'system';
+  return preference === 'system' ? deviceScheme === 'dark' : preference === 'dark';
+}
+
 export function useTheme(): Theme {
-  return useColorScheme() === 'dark' ? DARK_THEME : LIGHT_THEME;
+  return useIsDarkTheme() ? DARK_THEME : LIGHT_THEME;
 }

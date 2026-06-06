@@ -1,0 +1,13 @@
+import type { ThemePreference } from '../../theme/ThemePreferenceContext';
+import type { DataSnapshot } from './types';
+
+/** Storage contract for app-wide settings, export and deleting everything. */
+export interface SettingsRepository {
+  /** The saved theme choice, or null if the user never chose (follow the device). */
+  getThemePreference(): Promise<ThemePreference | null>;
+  setThemePreference(preference: ThemePreference): Promise<void>;
+  /** Every entry, goal and setting, for export. */
+  exportAll(): Promise<DataSnapshot>;
+  /** Permanently deletes all entries, goals and settings in one transaction. */
+  deleteAll(): Promise<void>;
+}
