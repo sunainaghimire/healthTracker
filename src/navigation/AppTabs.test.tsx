@@ -1,8 +1,7 @@
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { WaterRepositoryProvider } from '../features/entries';
-import { StepsRepositoryProvider } from '../features/steps';
-import { createInMemoryStepsRepository } from '../features/steps/testing/inMemoryStepsRepository';
+import { MetricRepositoriesProvider } from '../testing/MetricRepositoriesProvider';
 import { createInMemoryWaterRepository } from '../features/entries/testing/inMemoryWaterRepository';
 import { AppTabs } from './AppTabs';
 
@@ -44,9 +43,9 @@ describe('AppTabs', () => {
       renderer = ReactTestRenderer.create(
         <SafeAreaProvider initialMetrics={SAFE_AREA_METRICS}>
           <WaterRepositoryProvider value={createInMemoryWaterRepository()}>
-            <StepsRepositoryProvider value={createInMemoryStepsRepository()}>
+            <MetricRepositoriesProvider>
               <AppTabs />
-            </StepsRepositoryProvider>
+            </MetricRepositoriesProvider>
           </WaterRepositoryProvider>
         </SafeAreaProvider>,
       );

@@ -21,6 +21,7 @@ import {
   type WaterEntry,
 } from '../features/entries';
 import { StepsSection } from '../features/steps';
+import { WeightSection } from '../features/weight';
 import { en } from '../i18n/en';
 import { formatLongDate } from '../lib/format';
 import type { UnitSystem } from '../lib/units';
@@ -126,6 +127,7 @@ export function HomeScreen({ isActive = true }: Props): React.JSX.Element {
         onToggleImperialUnits={handleToggleImperialUnits}
       />
       <StepsSection isActive={isActive} />
+      <WeightSection unitSystem={state.unitSystem} isActive={isActive} />
       {todayEntries.length > 0 && (
         <Text accessibilityRole="header" style={[styles.sectionTitle, { color: theme.text }]}>
           {en.entries.sectionTitle}

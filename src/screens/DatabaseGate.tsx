@@ -4,6 +4,7 @@ import { initializeDatabase } from '../db';
 import { createSqliteSettingsRepository } from '../db/sqliteSettingsRepository';
 import { createSqliteStepsRepository } from '../db/sqliteStepsRepository';
 import { createSqliteWaterRepository } from '../db/sqliteWaterRepository';
+import { createSqliteWeightRepository } from '../db/sqliteWeightRepository';
 import { WaterRepositoryProvider, type WaterRepository } from '../features/entries';
 import {
   SettingsRepositoryProvider,
@@ -11,12 +12,14 @@ import {
   type SettingsRepository,
 } from '../features/settings';
 import { StepsRepositoryProvider, type StepsRepository } from '../features/steps';
+import { WeightRepositoryProvider, type WeightRepository } from '../features/weight';
 import { en } from '../i18n/en';
 import { logger } from '../lib/logger';
 
 export type Repositories = {
   water: WaterRepository;
   steps: StepsRepository;
+  weight: WeightRepository;
   settings: SettingsRepository;
 };
 
@@ -30,6 +33,7 @@ async function openRepositories(): Promise<Repositories> {
   return {
     water: createSqliteWaterRepository(database),
     steps: createSqliteStepsRepository(database),
+    weight: createSqliteWeightRepository(database),
     settings: createSqliteSettingsRepository(database),
   };
 }
@@ -80,13 +84,25 @@ export function DatabaseGate({
       />
     );
   }
-  const { water, steps, settings } = state.repositories;
+  return <RepositoryProviders repositories={state.repositories}>{children}</RepositoryProviders>;
+}
+
+type ProvidersProps = {
+  repositories: Repositories;
+  children: ReactNode;
+};
+
+/** Gives every screen its storage, and applies the saved theme. */
+function RepositoryProviders({ repositories, children }: ProvidersProps): React.JSX.Element {
+  const { water, steps, weight, settings } = repositories;
   return (
     <WaterRepositoryProvider value={water}>
       <StepsRepositoryProvider value={steps}>
-        <SettingsRepositoryProvider value={settings}>
-          <ThemePreferenceProvider repository={settings}>{children}</ThemePreferenceProvider>
-        </SettingsRepositoryProvider>
+        <WeightRepositoryProvider value={weight}>
+          <SettingsRepositoryProvider value={settings}>
+            <ThemePreferenceProvider repository={settings}>{children}</ThemePreferenceProvider>
+          </SettingsRepositoryProvider>
+        </WeightRepositoryProvider>
       </StepsRepositoryProvider>
     </WaterRepositoryProvider>
   );
