@@ -10,6 +10,7 @@ import { DatabaseError } from './DatabaseError';
 import type { Database, SqlRow } from './types';
 
 const THEME_KEY = 'theme';
+const ONBOARDING_KEY = 'onboardingCompleted';
 
 function readString(row: SqlRow, column: string): string {
   const value = row[column];
@@ -80,6 +81,21 @@ export function createSqliteSettingsRepository(db: Database): SettingsRepository
         `INSERT INTO settings (key, value) VALUES (?, ?)
          ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
         [THEME_KEY, preference],
+      );
+    },
+
+    getOnboardingCompleted: async () => {
+      const rows = await db.execute('SELECT value FROM settings WHERE key = ?', [
+        ONBOARDING_KEY,
+      ]);
+      return rows.length > 0 && readString(rows[0], 'value') === 'true';
+    },
+
+    setOnboardingCompleted: async () => {
+      await db.execute(
+        `INSERT INTO settings (key, value) VALUES (?, 'true')
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+        [ONBOARDING_KEY],
       );
     },
 

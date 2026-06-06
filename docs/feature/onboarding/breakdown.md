@@ -61,13 +61,34 @@ Source: `CLAUDE.md` and `CONTEXT.md` (sections 1, 3, 6, 7, 9, 10, 11, 12).
 
 | # | Step                                 | Status      |
 |---|--------------------------------------|-------------|
-| 1 | Flag persistence and route gate      | Not started |
-| 2 | Step screens (purpose, privacy)      | Not started |
+| 1 | Flag persistence and route gate      | Done (saved in the `settings` table; gate wraps the tabs) |
+| 2 | Step screens (purpose, privacy)      | Done |
 | 3 | Permissions step                     | Depends on `reminders` and `health-sync` |
-| 4 | Empty-state hints on Home            | Depends on `home-dashboard` |
+| 4 | Empty-state hints on Home            | Already present on the water and steps cards |
 
 ## 9. Open questions
 
 - Does onboarding include a unit choice, or only the locale default with a Settings override?
 - Illustrations or copy approved by the client? (Branding is unconfirmed.)
 - Minimum age: CONTEXT.md sets 13. Is an age gate needed, or only a mention in the terms?
+
+## 10. Implemented so far
+
+- Two skippable screens: purpose, and the privacy promise with the wellness disclaimer. Next, Back and Skip work, the
+  Android back button steps back, and the content scrolls at large text sizes.
+- `OnboardingGate` wraps the tabs. It shows a loading state while the flag is read, shows the walkthrough if the flag
+  is missing or unreadable, and saves `onboardingCompleted` only when the user finishes or skips. An interrupted
+  walkthrough starts over.
+- Delete all data clears the flag, so the walkthrough shows again right away.
+- Nothing is collected and no permission is requested.
+
+## 11. Remaining work
+
+- **Permissions step (step 3):** notifications and health data, each explained first and each skippable. Waits on
+  `reminders` and `health-sync`. Add `'permissions'` to `ONBOARDING_STEPS` when they exist (three screens is the cap).
+- **Reduce motion:** nothing animates yet; recheck if transitions are added.
+- **Open questions:** unit choice during onboarding (today the device locale decides, with a Settings override),
+  approved copy and illustrations, and whether an age gate is needed.
+- **Existing users:** anyone with data but no saved flag sees the walkthrough once.
+- **Tests:** none written on request. Needed: skip and finish paths set the flag, the disclaimer is shown, delete-all
+  brings the walkthrough back, and the Maestro first-launch flow.

@@ -7,6 +7,7 @@ export function createInMemorySettingsRepository(
   initial: Partial<DataSnapshot> = {},
 ): SettingsRepository {
   let theme: ThemePreference | null = null;
+  let isOnboardingCompleted = false;
   let snapshot: DataSnapshot = {
     entries: initial.entries ?? [],
     goals: initial.goals ?? [],
@@ -18,9 +19,14 @@ export function createInMemorySettingsRepository(
     setThemePreference: async preference => {
       theme = preference;
     },
+    getOnboardingCompleted: async () => isOnboardingCompleted,
+    setOnboardingCompleted: async () => {
+      isOnboardingCompleted = true;
+    },
     exportAll: async () => snapshot,
     deleteAll: async () => {
       theme = null;
+      isOnboardingCompleted = false;
       snapshot = { entries: [], goals: [], settings: [] };
     },
   };
