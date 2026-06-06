@@ -67,11 +67,11 @@ Source: `CLAUDE.md` and `CONTEXT.md` (sections 3, 4, 5, 8, 11, 14).
 
 | # | Step                                 | Status      |
 |---|--------------------------------------|-------------|
-| 1 | Types, constants, validation service | Not started |
-| 2 | Repository (shared with entries)     | Not started |
-| 3 | Trend service                        | Not started |
-| 4 | Hooks and Home card                  | Not started |
-| 5 | Add/Edit modal                       | Not started |
+| 1 | Types, constants, validation service | Done |
+| 2 | Repository (shared with entries)     | Done |
+| 3 | Trend service                        | Partly: change since the previous entry; 7-day average not built |
+| 4 | Hooks and Home card                  | Done |
+| 5 | Add/Edit modal                       | Done (no time picker yet) |
 | 6 | History chart and Day Detail         | Not started |
 | 7 | Optional health-store import         | Depends on `health-sync` |
 
