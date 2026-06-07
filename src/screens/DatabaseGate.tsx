@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ScreenMessage } from '../components/ScreenMessage';
 import { initializeDatabase } from '../db';
 import { createSqliteSettingsRepository } from '../db/sqliteSettingsRepository';
+import { createSqliteSleepRepository } from '../db/sqliteSleepRepository';
 import { createSqliteStepsRepository } from '../db/sqliteStepsRepository';
 import { createSqliteWaterRepository } from '../db/sqliteWaterRepository';
 import { createSqliteWeightRepository } from '../db/sqliteWeightRepository';
@@ -11,6 +12,7 @@ import {
   ThemePreferenceProvider,
   type SettingsRepository,
 } from '../features/settings';
+import { SleepRepositoryProvider, type SleepRepository } from '../features/sleep';
 import { StepsRepositoryProvider, type StepsRepository } from '../features/steps';
 import { WeightRepositoryProvider, type WeightRepository } from '../features/weight';
 import { en } from '../i18n/en';
@@ -20,6 +22,7 @@ export type Repositories = {
   water: WaterRepository;
   steps: StepsRepository;
   weight: WeightRepository;
+  sleep: SleepRepository;
   settings: SettingsRepository;
 };
 
@@ -34,6 +37,7 @@ async function openRepositories(): Promise<Repositories> {
     water: createSqliteWaterRepository(database),
     steps: createSqliteStepsRepository(database),
     weight: createSqliteWeightRepository(database),
+    sleep: createSqliteSleepRepository(database),
     settings: createSqliteSettingsRepository(database),
   };
 }
@@ -94,14 +98,16 @@ type ProvidersProps = {
 
 /** Gives every screen its storage, and applies the saved theme. */
 function RepositoryProviders({ repositories, children }: ProvidersProps): React.JSX.Element {
-  const { water, steps, weight, settings } = repositories;
+  const { water, steps, weight, sleep, settings } = repositories;
   return (
     <WaterRepositoryProvider value={water}>
       <StepsRepositoryProvider value={steps}>
         <WeightRepositoryProvider value={weight}>
-          <SettingsRepositoryProvider value={settings}>
-            <ThemePreferenceProvider repository={settings}>{children}</ThemePreferenceProvider>
-          </SettingsRepositoryProvider>
+          <SleepRepositoryProvider value={sleep}>
+            <SettingsRepositoryProvider value={settings}>
+              <ThemePreferenceProvider repository={settings}>{children}</ThemePreferenceProvider>
+            </SettingsRepositoryProvider>
+          </SleepRepositoryProvider>
         </WeightRepositoryProvider>
       </StepsRepositoryProvider>
     </WaterRepositoryProvider>
