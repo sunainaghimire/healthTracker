@@ -79,3 +79,19 @@ Source: `CLAUDE.md` and `CONTEXT.md` (sections 3, 4, 8, 9, 14).
 - Is a bed/wake pair stored as two timestamps, or only the resulting duration? (The data model has one `value`.)
 - Should naps be allowed, or only one main session per day?
 - Which date does an imported session use when the source only gives a start time?
+
+## 10. Implemented so far
+
+- Home sleep card: total for the day as text (for example "8h 30m of 8h"), progress bar capped at 100%, a text "Goal
+  reached" note, empty, loading and error states, and spoken durations in the labels.
+- Log, edit and delete sessions from Home; naps and extra sessions on one day add up. A session belongs to the local date
+  it was logged on (the wake-up date). Sessions are 15 to 1,440 minutes; the goal defaults to 8 hours (60 to 1,440 minutes,
+  bounds chosen to reject typos).
+- A small hours-and-minutes dialog, also used to set the goal.
+
+## 11. Remaining work
+
+- Bed time and wake time entry with a midnight and daylight-saving duration rule (open question: store a pair or a
+  duration). Only a duration is accepted today.
+- History chart and Day Detail (step 6), health-store import (step 7), bedtime reminders.
+- Tests: none written on request.
