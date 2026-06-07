@@ -80,3 +80,17 @@ Source: `CLAUDE.md` and `CONTEXT.md` (sections 3, 4, 8, 11, 13).
 - Does tapping a mood on Home save immediately, or open the modal so a note can be added first?
 - How is mood shown in History: line chart, or a per-day list of faces? (A line chart implies a "better/worse"
   reading, which conflicts with the neutral tone.)
+
+## 10. Implemented so far
+
+- Home mood section: a five-option selector (1 to 5) where one tap saves the day's mood. The chosen option is marked by
+  a check, fill and thicker border, not by color alone, with radio roles and labels such as "Good, 4 of 5".
+- One mood per day (the latest wins). An optional note of up to 280 characters, saved with a separate "Save note" step;
+  changing the mood keeps the note. A "Clear mood" button removes the day's entry. Notes are never logged.
+- The option names (Very low, Low, Okay, Good, Very good) and the digit marks are placeholders until design approves them.
+
+## 11. Remaining work
+
+- Icons and approved labels, an add/edit modal, editing or deleting a past day's mood.
+- History view and Day Detail (step 6).
+- Tests: none written on request.
