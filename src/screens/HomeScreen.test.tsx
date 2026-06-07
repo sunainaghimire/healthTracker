@@ -8,8 +8,7 @@ import {
   type InMemoryWaterRepository,
 } from '../features/entries/testing/inMemoryWaterRepository';
 import { WaterRepositoryProvider } from '../features/entries';
-import { StepsRepositoryProvider } from '../features/steps';
-import { createInMemoryStepsRepository } from '../features/steps/testing/inMemoryStepsRepository';
+import { MetricRepositoriesProvider } from '../testing/MetricRepositoriesProvider';
 import { HomeScreen } from './HomeScreen';
 
 jest.mock('../lib/logger');
@@ -38,9 +37,9 @@ async function mount(
     renderer = ReactTestRenderer.create(
       <SafeAreaProvider initialMetrics={SAFE_AREA_METRICS}>
         <WaterRepositoryProvider value={repository}>
-          <StepsRepositoryProvider value={createInMemoryStepsRepository()}>
+          <MetricRepositoriesProvider>
             <HomeScreen />
-          </StepsRepositoryProvider>
+          </MetricRepositoriesProvider>
         </WaterRepositoryProvider>
       </SafeAreaProvider>,
     );

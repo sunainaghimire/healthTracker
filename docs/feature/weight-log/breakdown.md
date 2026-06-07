@@ -67,11 +67,11 @@ Source: `CLAUDE.md` and `CONTEXT.md` (sections 3, 4, 5, 8, 11, 14).
 
 | # | Step                                 | Status      |
 |---|--------------------------------------|-------------|
-| 1 | Types, constants, validation service | Not started |
-| 2 | Repository (shared with entries)     | Not started |
-| 3 | Trend service                        | Not started |
-| 4 | Hooks and Home card                  | Not started |
-| 5 | Add/Edit modal                       | Not started |
+| 1 | Types, constants, validation service | Done |
+| 2 | Repository (shared with entries)     | Done |
+| 3 | Trend service                        | Partly: change since the previous entry; 7-day average not built |
+| 4 | Hooks and Home card                  | Done |
+| 5 | Add/Edit modal                       | Done (no time picker yet) |
 | 6 | History chart and Day Detail         | Not started |
 | 7 | Optional health-store import         | Depends on `health-sync` |
 
@@ -80,3 +80,18 @@ Source: `CLAUDE.md` and `CONTEXT.md` (sections 3, 4, 5, 8, 11, 14).
 - Should weight be imported from the health store at MVP? CONTEXT.md says "optionally".
 - Does the 7-day average use calendar days with data, or a rolling window of entries?
 - Is the optional target weight shown on the chart, or only stored?
+
+## 10. Implemented so far
+
+- Home weight card: latest value to one decimal, a neutral "change since previous entry" line (no color coding), empty,
+  loading and error states, and 48pt targets with labels.
+- Log weight (always adds an entry, several per day are kept) and edit or delete the latest entry. The dialog reuses the
+  shared amount modal; you type in your chosen unit and it is stored in kilograms (20 to 400 kg).
+- Units follow the Settings choice (kg or lb, conversion 0.45359237 kg per lb).
+
+## 11. Remaining work
+
+- 7-day average trend and `useWeightTrend` (needs a date-range repository query), optional target weight.
+- Time picker in the dialog (the entry time is always now).
+- History chart and Day Detail (step 6), health-store import (step 7).
+- Tests: none written on request.
