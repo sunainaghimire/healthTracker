@@ -20,6 +20,7 @@ import {
   type SaveWaterResult,
   type WaterEntry,
 } from '../features/entries';
+import { SleepSection } from '../features/sleep';
 import { StepsSection } from '../features/steps';
 import { WeightSection } from '../features/weight';
 import { en } from '../i18n/en';
@@ -127,6 +128,7 @@ export function HomeScreen({ isActive = true }: Props): React.JSX.Element {
         onToggleImperialUnits={handleToggleImperialUnits}
       />
       <StepsSection isActive={isActive} />
+      <SleepSection isActive={isActive} />
       <WeightSection unitSystem={state.unitSystem} isActive={isActive} />
       {todayEntries.length > 0 && (
         <Text accessibilityRole="header" style={[styles.sectionTitle, { color: theme.text }]}>

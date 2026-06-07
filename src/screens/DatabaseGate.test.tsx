@@ -2,6 +2,7 @@ import ReactTestRenderer, { act } from 'react-test-renderer';
 import { Text } from 'react-native';
 import { createInMemoryWaterRepository } from '../features/entries/testing/inMemoryWaterRepository';
 import { createInMemoryWeightRepository } from '../features/weight/testing/inMemoryWeightRepository';
+import { createInMemorySleepRepository } from '../features/sleep/testing/inMemorySleepRepository';
 import { createInMemorySettingsRepository } from '../features/settings/testing/inMemorySettingsRepository';
 import { createInMemoryStepsRepository } from '../features/steps/testing/inMemoryStepsRepository';
 import { DatabaseGate, type Repositories } from './DatabaseGate';
@@ -13,6 +14,7 @@ function createRepositories(): Repositories {
     water: createInMemoryWaterRepository(),
     steps: createInMemoryStepsRepository(),
     weight: createInMemoryWeightRepository(),
+    sleep: createInMemorySleepRepository(),
     settings: createInMemorySettingsRepository(),
   };
 }

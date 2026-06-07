@@ -8,7 +8,7 @@ and states, edge cases, accessibility and privacy, tests, build order and status
 | Water log                                | `water-log/breakdown.md` (on `feature/water-log`) | In progress |
 | Steps log                                | [steps-log](steps-log/breakdown.md)        | In progress |
 | Weight log                               | [weight-log](weight-log/breakdown.md)      | In progress |
-| Sleep log                                | [sleep-log](sleep-log/breakdown.md)        | Not started |
+| Sleep log                                | [sleep-log](sleep-log/breakdown.md)        | In progress |
 | Mood log                                 | [mood-log](mood-log/breakdown.md)          | Not started |
 | Daily goals                              | [daily-goals](daily-goals/breakdown.md)    | Not started |
 | Home dashboard                           | [home-dashboard](home-dashboard/breakdown.md) | Not started |
