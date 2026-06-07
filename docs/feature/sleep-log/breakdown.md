@@ -66,11 +66,11 @@ Source: `CLAUDE.md` and `CONTEXT.md` (sections 3, 4, 8, 9, 14).
 
 | # | Step                                 | Status      |
 |---|--------------------------------------|-------------|
-| 1 | Types, constants, validation service | Not started |
-| 2 | Repository (shared with entries)     | Not started |
-| 3 | Duration and attribution service     | Not started |
-| 4 | Hook and Home card                   | Not started |
-| 5 | Add/Edit modal                       | Not started |
+| 1 | Types, constants, validation service | Done |
+| 2 | Repository (shared with entries)     | Done |
+| 3 | Duration and attribution service     | Done (duration only; no bed and wake times) |
+| 4 | Hook and Home card                   | Done |
+| 5 | Add/Edit modal                       | Done (hours and minutes dialog) |
 | 6 | History chart and Day Detail         | Not started |
 | 7 | Import from health store             | Depends on `health-sync` |
 
