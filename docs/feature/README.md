@@ -10,7 +10,7 @@ and states, edge cases, accessibility and privacy, tests, build order and status
 | Weight log                               | [weight-log](weight-log/breakdown.md)      | In progress |
 | Sleep log                                | [sleep-log](sleep-log/breakdown.md)        | In progress |
 | Mood log                                 | [mood-log](mood-log/breakdown.md)          | In progress |
-| Daily goals                              | [daily-goals](daily-goals/breakdown.md)    | Not started |
+| Daily goals                              | [daily-goals](daily-goals/breakdown.md)    | In progress |
 | Home dashboard                           | [home-dashboard](home-dashboard/breakdown.md) | Not started |
 | History and Day Detail                   | [history](history/breakdown.md)            | Not started |
 | Reminders                                | [reminders](reminders/breakdown.md)        | Not started |
