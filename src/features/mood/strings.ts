@@ -1,0 +1,26 @@
+/** User-facing strings for the mood log, in the same style as `src/i18n/en.ts`. */
+export const moodStrings = {
+  title: 'Mood',
+  prompt: 'How are you feeling today?',
+  groupLabel: 'Mood today',
+  levels: {
+    1: 'Very low',
+    2: 'Low',
+    3: 'Okay',
+    4: 'Good',
+    5: 'Very good',
+  },
+  optionAccessibilityLabel: (label: string, level: number): string => `${label}, ${level} of 5`,
+  selectedHint: 'Selected',
+  selectHint: 'Saves your mood for today',
+  selectedMark: '✓',
+  logged: (label: string): string => `Today: ${label}`,
+  noteLabel: 'Note (optional)',
+  notePlaceholder: 'Add a private note',
+  noteCounter: (length: number, max: number): string => `${length} of ${max}`,
+  noteTooLong: (max: number): string => `Please keep your note to ${max} characters or fewer.`,
+  saveNote: 'Save note',
+  clear: 'Clear mood',
+  clearAccessibilityLabel: "Clear today's mood",
+  invalidMood: 'Please choose one of the five options.',
+};

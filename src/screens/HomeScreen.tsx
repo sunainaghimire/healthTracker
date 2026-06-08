@@ -20,6 +20,7 @@ import {
   type SaveWaterResult,
   type WaterEntry,
 } from '../features/entries';
+import { MoodSection } from '../features/mood';
 import { SleepSection } from '../features/sleep';
 import { StepsSection } from '../features/steps';
 import { WeightSection } from '../features/weight';
@@ -130,6 +131,7 @@ export function HomeScreen({ isActive = true }: Props): React.JSX.Element {
       <StepsSection isActive={isActive} />
       <SleepSection isActive={isActive} />
       <WeightSection unitSystem={state.unitSystem} isActive={isActive} />
+      <MoodSection isActive={isActive} />
       {todayEntries.length > 0 && (
         <Text accessibilityRole="header" style={[styles.sectionTitle, { color: theme.text }]}>
           {en.entries.sectionTitle}
