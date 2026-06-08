@@ -18,3 +18,11 @@ export {
   useWaterRepository,
   WaterRepositoryProvider,
 } from './WaterRepositoryContext';
+export {
+  getEditableAmountText,
+  getInvalidGoalMessage,
+  getUnitLabel,
+  getUnitName,
+  parseWaterInputToMl,
+} from './services/waterFormat';
+export { validateWaterGoalMl } from './services/waterService';

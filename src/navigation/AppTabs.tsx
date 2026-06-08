@@ -31,6 +31,11 @@ function HomeTab(): React.JSX.Element {
   return <HomeScreen isActive={useIsFocused()} />;
 }
 
+/** Settings reloads the goals when its tab is shown, so goals edited on Home appear there. */
+function SettingsTab(): React.JSX.Element {
+  return <SettingsScreen isActive={useIsFocused()} />;
+}
+
 const renderNoIcon = (): null => null;
 
 export function AppTabs(): React.JSX.Element {
@@ -63,7 +68,7 @@ export function AppTabs(): React.JSX.Element {
         <Tab.Screen name="History" component={HistoryTab} options={{ title: en.tabs.history }} />
         <Tab.Screen
           name="Settings"
-          component={SettingsScreen}
+          component={SettingsTab}
           options={{ title: en.tabs.settings }}
         />
       </Tab.Navigator>
