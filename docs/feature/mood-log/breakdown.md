@@ -67,11 +67,11 @@ Source: `CLAUDE.md` and `CONTEXT.md` (sections 3, 4, 8, 11, 13).
 
 | # | Step                                 | Status      |
 |---|--------------------------------------|-------------|
-| 1 | Types, constants, validation service | Not started |
-| 2 | Repository (shared with entries)     | Not started |
-| 3 | Hook                                 | Not started |
-| 4 | Home mood selector                   | Not started |
-| 5 | Note field in add/edit modal         | Not started |
+| 1 | Types, constants, validation service | Done |
+| 2 | Repository (shared with entries)     | Done |
+| 3 | Hook                                 | Done |
+| 4 | Home mood selector                   | Done |
+| 5 | Note field in add/edit modal         | Partly: inline note field on Home, no modal |
 | 6 | History view and Day Detail          | Not started |
 
 ## 9. Open questions
