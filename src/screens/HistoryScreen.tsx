@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BackHandler,
   FlatList,
+  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -16,9 +17,12 @@ import {
   HISTORY_PERIOD_DAYS,
   HistoryChart,
   HistoryDayRow,
+  MetricHistoryView,
+  MetricSwitcher,
   PeriodToggle,
   useWaterHistory,
   type HistoryDay,
+  type HistoryMetric,
   type HistoryPeriod,
 } from '../features/history';
 import { en } from '../i18n/en';
@@ -47,6 +51,7 @@ export function HistoryScreen({ isActive }: Props): React.JSX.Element {
   const insets = useSafeAreaInsets();
   const today = useCurrentLocalDate();
   const [period, setPeriod] = useState<HistoryPeriod>('week');
+  const [metric, setMetric] = useState<HistoryMetric>('water');
   const { state, reload } = useWaterHistory(useWaterRepository(), {
     period,
     endDate: today,
@@ -93,6 +98,33 @@ export function HistoryScreen({ isActive }: Props): React.JSX.Element {
     return <DayDetailScreen localDate={openDate} onBack={closeDay} />;
   }
 
+  if (metric !== 'water') {
+    return (
+      <ScrollView
+        style={{ backgroundColor: theme.background }}
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: insets.top + SCREEN_PADDING, paddingBottom: insets.bottom + SCREEN_PADDING },
+        ]}>
+        <View style={styles.header}>
+          <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>
+            {en.history.title}
+          </Text>
+          <MetricSwitcher metric={metric} onChange={setMetric} />
+          <PeriodToggle period={period} onChange={setPeriod} />
+        </View>
+        <MetricHistoryView
+          metric={metric}
+          period={period}
+          periodLabel={PERIOD_LABELS[period]}
+          today={today}
+          unitSystem={unitSystem}
+          isActive={isActive}
+        />
+      </ScrollView>
+    );
+  }
+
   if (state.status === 'loading') {
     return <ScreenMessage isBusy title={en.status.loading} />;
   }
@@ -113,6 +145,7 @@ export function HistoryScreen({ isActive }: Props): React.JSX.Element {
       <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>
         {en.history.title}
       </Text>
+      <MetricSwitcher metric={metric} onChange={setMetric} />
       <PeriodToggle period={period} onChange={setPeriod} />
       <HistoryChart
         days={state.days}
