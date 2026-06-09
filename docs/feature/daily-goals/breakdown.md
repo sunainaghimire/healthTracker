@@ -61,11 +61,11 @@ Source: `CLAUDE.md` and `CONTEXT.md` (sections 3, 4, 5, 6, 7, 8, 11).
 
 | # | Step                          | Status      |
 |---|-------------------------------|-------------|
-| 1 | Types, defaults, bounds       | Not started |
-| 2 | Repository and migration      | Not started |
-| 3 | Progress service              | Not started |
-| 4 | Hooks                         | Not started |
-| 5 | Settings goals UI and dialog  | Not started |
+| 1 | Types, defaults, bounds       | Done (bounds stay with each metric feature) |
+| 2 | Repository and migration      | Done (reuses each metric repository and the `goals` table; no migration) |
+| 3 | Progress service              | Reused: each card already caps progress at 100% |
+| 4 | Hooks                         | Done (`useGoals`, `useGoalDialog`) |
+| 5 | Settings goals UI and dialog  | Done |
 
 Note: the `feature/water-log` branch already implements an editable water goal; reconcile with it before starting.
 
@@ -74,3 +74,27 @@ Note: the `feature/water-log` branch already implements an editable water goal; 
 - What are the allowed bounds for each goal? (The water-log breakdown assumes 250 to 10,000 ml; not in the spec.)
 - Should History show the goal that applied on each past day, or only the current goal?
 - Should the weight target be shown on Home progress, given weight change is meant to stay neutral?
+
+## 10. Implemented so far
+
+- A Goals section at the top of Settings with one row each for water, steps and sleep. Each row shows the current goal
+  in the chosen unit (ml or fl oz, steps, hours and minutes), an Edit button and, when the goal differs from the starting
+  suggestion, a Reset button.
+- Editing reuses each metric's own dialog and bounds (water 250 to 10,000 ml, steps 500 to 100,000, sleep 60 to 1,440
+  minutes), so a goal cannot be saved that the Home card would reject. Out-of-range values show the friendly message and
+  are not stored.
+- Goals are stored where each metric already keeps them (the `goals` table, canonical units), so switching units never
+  changes stored values. "Reset" writes the suggestion (2,000 ml, 8,000 steps, 480 minutes) back.
+- Home picks up a changed goal when its tab is shown again, and Settings refreshes after goals are edited on Home.
+- Copy calls the values starting suggestions and says they are not medical advice. No guilt wording.
+
+## 11. Remaining work
+
+- **Weight target:** optional, not built. The open question about showing it on Home (weight is meant to stay neutral)
+  is still open.
+- **Mood:** has no goal, by design.
+- **History:** it uses the current goal, not the goal that applied on each past day (open question).
+- **Reset writes the suggestion** instead of removing the row. If "no custom goal" must be distinguishable later, add a
+  delete method to the repositories.
+- **Tests:** none written on request. Needed: bounds per metric, reset, editing a goal updates Home, invalid value
+  error, unit round trip, and the Maestro flow.

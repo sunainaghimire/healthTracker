@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useWaterRepository } from '../features/entries';
+import { GoalsSection, goalsStrings } from '../features/goals';
 import { useRestartOnboarding } from '../features/onboarding';
 import {
   ChoiceButton,
@@ -26,7 +27,12 @@ const THEME_CHOICES: readonly { value: ThemePreference; label: string }[] = [
   { value: 'dark', label: en.settings.themeDark },
 ];
 
-export function SettingsScreen(): React.JSX.Element {
+type Props = {
+  /** True while the Settings tab is showing, so goals changed elsewhere are picked up. */
+  isActive?: boolean;
+};
+
+export function SettingsScreen({ isActive = true }: Props): React.JSX.Element {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const settingsRepository = useSettingsRepository();
@@ -78,6 +84,10 @@ export function SettingsScreen(): React.JSX.Element {
           {en.errors.saveFailed}
         </Text>
       )}
+
+      <SettingsSection title={goalsStrings.title}>
+        <GoalsSection unitSystem={unitSystem} isActive={isActive} />
+      </SettingsSection>
 
       <SettingsSection title={en.settings.unitsTitle}>
         <View style={styles.row}>
