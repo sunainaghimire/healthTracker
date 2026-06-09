@@ -1,5 +1,6 @@
 import type { MoodRepository } from '../features/mood/repository';
 import type { MoodEntry, MoodLevel } from '../features/mood/types';
+import { keepLastPerDay, LATEST_PER_DAY_SQL, toDailyValue } from './dailyValues';
 import { DatabaseError } from './DatabaseError';
 import type { Database, SqlRow } from './types';
 
@@ -81,6 +82,11 @@ export function createSqliteMoodRepository(
           ],
         );
       });
+    },
+
+    getDailyValues: async ({ startDate, endDate }) => {
+      const rows = await db.execute(LATEST_PER_DAY_SQL, ['mood', startDate, endDate]);
+      return keepLastPerDay(rows.map(toDailyValue));
     },
 
     deleteEntry: async id => {

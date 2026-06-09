@@ -1,3 +1,4 @@
+import type { DailyValue, DayRange } from '../../lib/series';
 import type { MoodEntry } from './types';
 
 /**
@@ -10,4 +11,6 @@ export interface MoodRepository {
   /** Atomically replaces every mood entry for the entry's day with this one. */
   saveDayEntry(entry: MoodEntry): Promise<void>;
   deleteEntry(id: string): Promise<void>;
+  /** The day's mood level (1 to 5), per day that has one, oldest first. Notes are never returned. */
+  getDailyValues(range: DayRange): Promise<DailyValue[]>;
 }

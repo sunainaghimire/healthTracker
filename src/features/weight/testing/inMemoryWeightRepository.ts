@@ -1,3 +1,4 @@
+import { latestValuePerDay } from '../../../lib/series';
 import type { WeightRepository } from '../repository';
 import type { WeightEntry } from '../types';
 
@@ -21,6 +22,7 @@ export function createInMemoryWeightRepository(
     saveEntry: async entry => {
       entries = [...entries.filter(existing => existing.id !== entry.id), entry];
     },
+    getDailyValues: async range => latestValuePerDay(entries, range),
     deleteEntry: async id => {
       entries = entries.filter(entry => entry.id !== id);
     },

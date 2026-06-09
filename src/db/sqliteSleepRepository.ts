@@ -1,5 +1,6 @@
 import type { SleepRepository } from '../features/sleep/repository';
 import type { SleepEntry, SleepSource } from '../features/sleep/types';
+import { toDailyValue } from './dailyValues';
 import { DatabaseError } from './DatabaseError';
 import type { Database, SqlRow } from './types';
 
@@ -77,6 +78,17 @@ export function createSqliteSleepRepository(
           timestamp,
         ],
       );
+    },
+
+    getDailyValues: async ({ startDate, endDate }) => {
+      const rows = await db.execute(
+        `SELECT local_date, SUM(value) AS value FROM entries
+         WHERE type = 'sleep' AND local_date BETWEEN ? AND ?
+         GROUP BY local_date
+         ORDER BY local_date ASC`,
+        [startDate, endDate],
+      );
+      return rows.map(toDailyValue);
     },
 
     deleteEntry: async id => {

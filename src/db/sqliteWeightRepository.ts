@@ -1,5 +1,6 @@
 import type { WeightRepository } from '../features/weight/repository';
 import type { WeightEntry, WeightSource } from '../features/weight/types';
+import { keepLastPerDay, LATEST_PER_DAY_SQL, toDailyValue } from './dailyValues';
 import { DatabaseError } from './DatabaseError';
 import type { Database, SqlRow } from './types';
 
@@ -75,6 +76,11 @@ export function createSqliteWeightRepository(
           timestamp,
         ],
       );
+    },
+
+    getDailyValues: async ({ startDate, endDate }) => {
+      const rows = await db.execute(LATEST_PER_DAY_SQL, ['weight', startDate, endDate]);
+      return keepLastPerDay(rows.map(toDailyValue));
     },
 
     deleteEntry: async id => {
