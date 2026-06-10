@@ -12,7 +12,7 @@ and states, edge cases, accessibility and privacy, tests, build order and status
 | Mood log                                 | [mood-log](mood-log/breakdown.md)          | In progress |
 | Daily goals                              | [daily-goals](daily-goals/breakdown.md)    | In progress |
 | Home dashboard                           | [home-dashboard](home-dashboard/breakdown.md) | Not started |
-| History and Day Detail                   | [history](history/breakdown.md)            | Not started |
+| History and Day Detail                   | [history](history/breakdown.md)            | In progress |
 | Reminders                                | [reminders](reminders/breakdown.md)        | Not started |
 | Settings, export and delete              | [settings](settings/breakdown.md)          | Not started |
 | Onboarding                               | [onboarding](onboarding/breakdown.md)      | Not started |

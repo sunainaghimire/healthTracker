@@ -1,3 +1,4 @@
+import { latestValuePerDay } from '../../../lib/series';
 import type { MoodRepository } from '../repository';
 import { resolveDayEntry } from '../services/moodService';
 import type { MoodEntry } from '../types';
@@ -24,6 +25,7 @@ export function createInMemoryMoodRepository(options: Options = {}): InMemoryMoo
     saveDayEntry: async entry => {
       entries = [...entries.filter(existing => existing.localDate !== entry.localDate), entry];
     },
+    getDailyValues: async range => latestValuePerDay(entries, range),
     deleteEntry: async id => {
       entries = entries.filter(entry => entry.id !== id);
     },

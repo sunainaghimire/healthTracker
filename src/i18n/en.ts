@@ -135,6 +135,18 @@ export const en = {
     dayTotal: (amount: string): string => `Total: ${amount}`,
     dayEmpty: 'No entries for this day.',
     dayRow: (day: string, amount: string): string => `${day}: ${amount}`,
+    switcherLabel: 'Choose what to show',
+    metricWater: 'Water',
+    metricSteps: 'Steps',
+    metricSleep: 'Sleep',
+    metricWeight: 'Weight',
+    metricMood: 'Mood',
+    seriesSummary: (metric: string, period: string, average: string, loggedDays: number): string =>
+      `${metric} for the ${period.toLowerCase()}. Average ${average} on the ${loggedDays} days logged.`,
+    seriesNoData: (metric: string, period: string): string =>
+      `${metric} for the ${period.toLowerCase()}. Nothing logged.`,
+    seriesEmpty: 'Nothing logged in this period yet.',
+    moodValue: (label: string, level: number): string => `${label} (${level} of 5)`,
   },
   entries: {
     save: 'Save',

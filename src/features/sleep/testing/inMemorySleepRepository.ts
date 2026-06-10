@@ -1,3 +1,4 @@
+import { sumValuePerDay } from '../../../lib/series';
 import type { SleepRepository } from '../repository';
 import { sortSleepEntries } from '../services/sleepService';
 import type { SleepEntry } from '../types';
@@ -26,6 +27,7 @@ export function createInMemorySleepRepository(options: Options = {}): InMemorySl
     saveEntry: async entry => {
       entries = [...entries.filter(existing => existing.id !== entry.id), entry];
     },
+    getDailyValues: async range => sumValuePerDay(entries, range),
     deleteEntry: async id => {
       entries = entries.filter(entry => entry.id !== id);
     },

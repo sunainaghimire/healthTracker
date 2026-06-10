@@ -1,5 +1,6 @@
 import type { StepsRepository } from '../features/steps/repository';
 import type { StepsEntry, StepsSource } from '../features/steps/types';
+import { toDailyValue } from './dailyValues';
 import { DatabaseError } from './DatabaseError';
 import type { Database, SqlRow } from './types';
 
@@ -79,6 +80,17 @@ export function createSqliteStepsRepository(
           ],
         );
       });
+    },
+
+    getDailyValues: async ({ startDate, endDate }) => {
+      const rows = await db.execute(
+        `SELECT local_date, MAX(value) AS value FROM entries
+         WHERE type = 'steps' AND local_date BETWEEN ? AND ?
+         GROUP BY local_date
+         ORDER BY local_date ASC`,
+        [startDate, endDate],
+      );
+      return rows.map(toDailyValue);
     },
 
     deleteEntry: async id => {

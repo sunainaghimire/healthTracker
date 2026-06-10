@@ -1,3 +1,4 @@
+import { latestValuePerDay } from '../../../lib/series';
 import type { StepsRepository } from '../repository';
 import { resolveDayEntry } from '../services/stepsService';
 import type { StepsEntry } from '../types';
@@ -26,6 +27,7 @@ export function createInMemoryStepsRepository(options: Options = {}): InMemorySt
     saveDayEntry: async entry => {
       entries = [...entries.filter(existing => existing.localDate !== entry.localDate), entry];
     },
+    getDailyValues: async range => latestValuePerDay(entries, range),
     deleteEntry: async id => {
       entries = entries.filter(entry => entry.id !== id);
     },
