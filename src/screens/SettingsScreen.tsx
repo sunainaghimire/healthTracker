@@ -5,6 +5,11 @@ import { useWaterRepository } from '../features/entries';
 import { GoalsSection, goalsStrings } from '../features/goals';
 import { useRestartOnboarding } from '../features/onboarding';
 import {
+  RemindersSection,
+  reminderStrings,
+  useNotificationScheduler,
+} from '../features/reminders';
+import {
   ChoiceButton,
   DeleteConfirmModal,
   PRIVACY_POLICY_URL,
@@ -15,6 +20,7 @@ import {
   useUnitSetting,
 } from '../features/settings';
 import { en } from '../i18n/en';
+import { logger } from '../lib/logger';
 import { useThemePreference, type ThemePreference } from '../theme/ThemePreferenceContext';
 import { useTheme } from '../theme/useTheme';
 
@@ -43,13 +49,16 @@ export function SettingsScreen({ isActive = true }: Props): React.JSX.Element {
   const [saveFailed, setSaveFailed] = useState(false);
 
   const restartOnboarding = useRestartOnboarding();
+  const notificationScheduler = useNotificationScheduler();
   const handleDeleted = useCallback((): void => {
     themePreference?.reset();
     reloadUnits();
     setIsDeleteOpen(false);
+    // The saved reminder settings were deleted too, so nothing may stay scheduled.
+    notificationScheduler.cancelAll().catch(() => logger.error('Failed to cancel reminders'));
     // The "finished" flag was deleted with everything else, so the walkthrough shows again.
     restartOnboarding();
-  }, [themePreference, reloadUnits, restartOnboarding]);
+  }, [themePreference, reloadUnits, restartOnboarding, notificationScheduler]);
   const { status: deleteStatus, deleteAll, dismiss } = useDeleteAllData(
     settingsRepository,
     handleDeleted,
@@ -101,6 +110,10 @@ export function SettingsScreen({ isActive = true }: Props): React.JSX.Element {
             onValueChange={handleToggleUnits}
           />
         </View>
+      </SettingsSection>
+
+      <SettingsSection title={reminderStrings.sectionTitle}>
+        <RemindersSection />
       </SettingsSection>
 
       <SettingsSection title={en.settings.themeTitle}>
