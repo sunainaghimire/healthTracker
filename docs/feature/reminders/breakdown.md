@@ -65,12 +65,12 @@ Source: `CLAUDE.md` and `CONTEXT.md` (sections 3, 6, 10, 11, 14).
 
 | # | Step                                  | Status      |
 |---|---------------------------------------|-------------|
-| 1 | Schema and schedule service           | Not started |
-| 2 | Notifications adapter and mock        | Not started |
-| 3 | Permission hook                       | Not started |
-| 4 | Settings UI                           | Not started |
+| 1 | Schema and schedule service           | Done (`reminderSchedule`, 8 a day cap across all types) |
+| 2 | Notifications adapter and mock        | Done (`expo-notifications` adapter, fake for tests) |
+| 3 | Permission hook                       | Done (inside `useReminders`: explain, then ask only on enabling) |
+| 4 | Settings UI                           | Done (whole-hour steppers, no minute picker) |
 | 5 | Deep link handling                    | Not started |
-| 6 | Cancel on delete-all                  | Depends on `settings` |
+| 6 | Cancel on delete-all                  | Done |
 
 Note: the `feature/water-log` branch has only an in-app water alert; local notifications are not started.
 
@@ -81,3 +81,37 @@ Note: the `feature/water-log` branch has only an in-app water alert; local notif
 - Does a reminder get suppressed if the goal is already reached? (Helps stay "calm, not pushy".)
 - Which `expo-notifications` version is Expo-compatible with this project? The project is currently a bare React Native
   app, not Expo; confirm before adding a dependency.
+
+## 10. Implemented so far
+
+- **Library:** `expo-notifications` (Expo SDK 58, which pins React Native 0.88.1 like this app). Expo modules were
+  added to the bare project with Expo's installer. The notifications module is loaded on first use, so importing the
+  app never touches the native module (tests, web).
+- **Settings, Reminders:** a switch and settings for water (start hour, end hour, interval in hours), weigh-in
+  (weekdays and an hour) and bedtime (an hour). Everything is off by default. Times are whole hours set with plus and
+  minus buttons, which also work as screen reader adjustable controls.
+- **Limit:** at most 8 reminders a day across all types (a decision for the open question). When water would push a
+  day over, the earlier water hours are kept and the screen says some were left out.
+- **Permission:** an explanation first, then the system dialog, only when the user switches something on. If it is
+  denied the switch stays off, the choices are kept and a calm note explains how to allow it later.
+- **Storage and scheduling:** the settings are saved as one JSON value in the settings table. Every change rewrites
+  the full set of scheduled notifications with stable ids, so a reschedule never duplicates one. A damaged saved value
+  falls back to the defaults.
+- **Delete all data** cancels every scheduled notification.
+- Notification text is friendly and neutral and never contains health values.
+- Defaults (placeholders to confirm): water every 2 hours from 9 to 20, weigh-in Monday at 8, bedtime at 22.
+
+## 11. Remaining work
+
+- **Deep links:** tapping a reminder should open the matching add flow (water quick-add), including a cold start.
+- **Minutes and a time picker:** only whole hours today. Skipping a water reminder when the goal is already reached is
+  still an open question.
+- **Native builds not verified:** the Android and iOS projects were changed for Expo modules and could not be built here
+  (no Xcode or Gradle run). iOS needs a build to confirm the scene delegate setup, and the first run on a device will
+  show the permission dialog. Android 13 and later also need the notification permission declared (Expo's plugin adds
+  it when the app is prebuilt; check the manifest).
+- **Water reminder on Home:** the older in-app alert and its Home switch still exist next to these notifications.
+- **Platform limits:** iOS keeps at most 64 pending notifications (this uses at most 8 plus 7 weekly), Android may delay
+  inexact alarms.
+- **Tests:** none written on request. Needed: schedule building and the 8 a day cap, start before end, permission only
+  on enabling, denied state, reschedule on change, cancel on delete-all.
