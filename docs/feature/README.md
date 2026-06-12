@@ -13,7 +13,7 @@ and states, edge cases, accessibility and privacy, tests, build order and status
 | Daily goals                              | [daily-goals](daily-goals/breakdown.md)    | In progress |
 | Home dashboard                           | [home-dashboard](home-dashboard/breakdown.md) | Not started |
 | History and Day Detail                   | [history](history/breakdown.md)            | In progress |
-| Reminders                                | [reminders](reminders/breakdown.md)        | Not started |
+| Reminders                                | [reminders](reminders/breakdown.md)        | In progress |
 | Settings, export and delete              | [settings](settings/breakdown.md)          | Not started |
 | Onboarding                               | [onboarding](onboarding/breakdown.md)      | Not started |
 | Health sync (HealthKit, Health Connect)  | [health-sync](health-sync/breakdown.md)    | Not started |

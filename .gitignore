@@ -76,3 +76,8 @@ yarn-error.log
 
 # Local git identity (personal)
 scripts/git-identity.json
+
+# Expo
+.expo
+dist/
+web-build/
