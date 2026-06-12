@@ -8,4 +8,4 @@ export {
   getInvalidStepsGoalMessage,
   parseStepsInput,
 } from './services/stepsFormat';
-export { validateStepsGoal } from './services/stepsService';
+export { validateSteps, validateStepsGoal } from './services/stepsService';
