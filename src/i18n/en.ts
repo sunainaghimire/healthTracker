@@ -75,6 +75,9 @@ export const en = {
       'Everything you log is stored on this device. There is no account and nothing is sent anywhere.',
       'You can export or delete all of it any time in Settings.',
     ],
+    permissionsTitle: 'Two optional extras',
+    permissionsIntro:
+      'Both are optional and only happen if you tap. HealthTracker works fully without them, and you can change your mind any time in Settings.',
     skip: 'Skip',
     skipAccessibilityLabel: 'Skip the introduction',
     back: 'Back',

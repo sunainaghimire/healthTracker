@@ -21,8 +21,11 @@ export type HealthSyncState =
 
 export type HealthSync = {
   state: HealthSyncState;
-  /** Asks for permission (after the caller explained why), then connects and runs the first import. */
-  connect: () => Promise<void>;
+  /**
+   * Asks for permission (after the caller explained why), then connects and runs the first import.
+   * Resolves to false when permission was not given or connecting failed.
+   */
+  connect: () => Promise<boolean>;
   /** Stops future imports. Data already imported stays. */
   disconnect: () => Promise<void>;
   /** Runs a sync now, whatever the time since the last one. */
@@ -96,21 +99,22 @@ export function useHealthSync(): HealthSync {
     }
   }, [provider, repository, patch]);
 
-  const connect = useCallback(async (): Promise<void> => {
+  const connect = useCallback(async (): Promise<boolean> => {
     try {
       const isAllowed = await provider.requestAccess();
       if (!isAllowed) {
         patch({ wasDenied: true });
-        return;
+        return false;
       }
       await repository.setEnabled(true);
       patch({ wasDenied: false, access: 'ready', sync: await repository.getStatus() });
     } catch {
       logger.error('Failed to connect to the health store');
       patch({ phase: 'failed' });
-      return;
+      return false;
     }
     await syncNow();
+    return true;
   }, [provider, repository, patch, syncNow]);
 
   const disconnect = useCallback(async (): Promise<void> => {

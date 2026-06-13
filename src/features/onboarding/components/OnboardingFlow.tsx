@@ -5,6 +5,7 @@ import { en } from '../../../i18n/en';
 import { useTheme } from '../../../theme/useTheme';
 import { useOnboarding } from '../hooks/useOnboarding';
 import { ONBOARDING_STEPS, type OnboardingStepId } from '../services/onboardingSteps';
+import { PermissionsStep } from './PermissionsStep';
 
 const SCREEN_PADDING = 24;
 const MIN_TOUCH_TARGET = 48;
@@ -17,6 +18,10 @@ const STEP_CONTENT: Record<OnboardingStepId, StepContent> = {
   privacy: {
     title: en.onboarding.privacyTitle,
     paragraphs: [...en.onboarding.privacyBody, en.settings.disclaimer],
+  },
+  permissions: {
+    title: en.onboarding.permissionsTitle,
+    paragraphs: [en.onboarding.permissionsIntro],
   },
 };
 
@@ -73,6 +78,7 @@ export function OnboardingFlow({ onFinish }: Props): React.JSX.Element {
             {paragraph}
           </Text>
         ))}
+        {ONBOARDING_STEPS[index] === 'permissions' && <PermissionsStep />}
       </ScrollView>
 
       <View style={styles.footer}>
