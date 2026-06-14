@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 import { Platform } from 'react-native';
+import { isExpoGo } from '../../lib/runtime';
 import type { DayRange } from '../../lib/series';
 import { createHealthConnectProvider } from './adapters/healthConnectProvider';
 import { createHealthKitProvider } from './adapters/healthKitProvider';
@@ -21,6 +22,9 @@ export interface HealthProvider {
 }
 
 function createPlatformProvider(): HealthProvider {
+  if (isExpoGo()) {
+    return createNoopHealthProvider();
+  }
   if (Platform.OS === 'ios') {
     return createHealthKitProvider();
   }
