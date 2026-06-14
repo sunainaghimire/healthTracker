@@ -75,7 +75,7 @@ Source: `CLAUDE.md` and `CONTEXT.md` (sections 3, 4, 8, 9, 14).
 | 4 | Hook and Home card                      | Done        |
 | 5 | Add/Edit modal                          | Done (no time picker yet) |
 | 6 | History chart and Day Detail            | Not started |
-| 7 | Import from health store                | Depends on `health-sync` |
+| 7 | Import from health store                | Done through `health-sync` (edited days are kept) |
 
 ## 9. Open questions
 

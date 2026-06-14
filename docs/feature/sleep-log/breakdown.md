@@ -72,7 +72,7 @@ Source: `CLAUDE.md` and `CONTEXT.md` (sections 3, 4, 8, 9, 14).
 | 4 | Hook and Home card                   | Done |
 | 5 | Add/Edit modal                       | Done (hours and minutes dialog) |
 | 6 | History chart and Day Detail         | Not started |
-| 7 | Import from health store             | Depends on `health-sync` |
+| 7 | Import from health store             | Done through `health-sync` (days with a manual session are skipped) |
 
 ## 9. Open questions
 
