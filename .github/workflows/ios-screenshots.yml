@@ -14,7 +14,7 @@ name: iOS screenshots
 on:
   workflow_dispatch:
   push:
-    branches: ['**']
+    branches: [main]
 
 permissions:
   contents: read
