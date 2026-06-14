@@ -1,5 +1,5 @@
 import { runMigrations } from './migrations';
-import { openDatabase } from './opSqliteDatabase';
+import { openDatabase } from './expoSqliteDatabase';
 import type { Database } from './types';
 
 export { DatabaseError } from './DatabaseError';
