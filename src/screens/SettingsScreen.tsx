@@ -3,6 +3,7 @@ import { Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from '
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useWaterRepository } from '../features/entries';
 import { GoalsSection, goalsStrings } from '../features/goals';
+import { HealthSyncSection, healthSyncStrings } from '../features/health-sync';
 import { useRestartOnboarding } from '../features/onboarding';
 import {
   RemindersSection,
@@ -110,6 +111,10 @@ export function SettingsScreen({ isActive = true }: Props): React.JSX.Element {
             onValueChange={handleToggleUnits}
           />
         </View>
+      </SettingsSection>
+
+      <SettingsSection title={healthSyncStrings.sectionTitle}>
+        <HealthSyncSection isActive={isActive} />
       </SettingsSection>
 
       <SettingsSection title={reminderStrings.sectionTitle}>

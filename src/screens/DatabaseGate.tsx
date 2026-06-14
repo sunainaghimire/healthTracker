@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ScreenMessage } from '../components/ScreenMessage';
 import { initializeDatabase } from '../db';
+import { createSqliteHealthSyncRepository } from '../db/sqliteHealthSyncRepository';
 import { createSqliteMoodRepository } from '../db/sqliteMoodRepository';
 import { createSqliteSettingsRepository } from '../db/sqliteSettingsRepository';
 import { createSqliteSleepRepository } from '../db/sqliteSleepRepository';
@@ -13,6 +14,10 @@ import {
   ThemePreferenceProvider,
   type SettingsRepository,
 } from '../features/settings';
+import {
+  HealthSyncRepositoryProvider,
+  type HealthSyncRepository,
+} from '../features/health-sync';
 import { MoodRepositoryProvider, type MoodRepository } from '../features/mood';
 import { SleepRepositoryProvider, type SleepRepository } from '../features/sleep';
 import { StepsRepositoryProvider, type StepsRepository } from '../features/steps';
@@ -26,6 +31,7 @@ export type Repositories = {
   weight: WeightRepository;
   sleep: SleepRepository;
   mood: MoodRepository;
+  healthSync: HealthSyncRepository;
   settings: SettingsRepository;
 };
 
@@ -42,6 +48,7 @@ async function openRepositories(): Promise<Repositories> {
     weight: createSqliteWeightRepository(database),
     sleep: createSqliteSleepRepository(database),
     mood: createSqliteMoodRepository(database),
+    healthSync: createSqliteHealthSyncRepository(database),
     settings: createSqliteSettingsRepository(database),
   };
 }
@@ -102,16 +109,18 @@ type ProvidersProps = {
 
 /** Gives every screen its storage, and applies the saved theme. */
 function RepositoryProviders({ repositories, children }: ProvidersProps): React.JSX.Element {
-  const { water, steps, weight, sleep, mood, settings } = repositories;
+  const { water, steps, weight, sleep, mood, healthSync, settings } = repositories;
   return (
     <WaterRepositoryProvider value={water}>
       <StepsRepositoryProvider value={steps}>
         <WeightRepositoryProvider value={weight}>
           <SleepRepositoryProvider value={sleep}>
             <MoodRepositoryProvider value={mood}>
-              <SettingsRepositoryProvider value={settings}>
-                <ThemePreferenceProvider repository={settings}>{children}</ThemePreferenceProvider>
-              </SettingsRepositoryProvider>
+              <HealthSyncRepositoryProvider value={healthSync}>
+                <SettingsRepositoryProvider value={settings}>
+                  <ThemePreferenceProvider repository={settings}>{children}</ThemePreferenceProvider>
+                </SettingsRepositoryProvider>
+              </HealthSyncRepositoryProvider>
             </MoodRepositoryProvider>
           </SleepRepositoryProvider>
         </WeightRepositoryProvider>

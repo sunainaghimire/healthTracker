@@ -69,13 +69,13 @@ Source: `CLAUDE.md` and `CONTEXT.md` (sections 3, 4, 6, 7, 8, 9, 14, 15).
 
 | # | Step                                          | Status      |
 |---|-----------------------------------------------|-------------|
-| 1 | `HealthProvider` interface and mock provider  | Not started |
-| 2 | Sample schema and mapping service             | Not started |
-| 3 | Idempotent import in the repository           | Not started |
-| 4 | Sync orchestration (throttle, ranges)         | Not started |
-| 5 | HealthKit adapter                             | Not started |
-| 6 | Health Connect adapter                        | Not started |
-| 7 | Settings UI and permission flow               | Not started |
+| 1 | `HealthProvider` interface and mock provider  | Done (no-op stand-in; tests use in-memory fakes) |
+| 2 | Sample schema and mapping service             | Done (hand-written checks, no zod) |
+| 3 | Idempotent import in the repository           | Done |
+| 4 | Sync orchestration (throttle, ranges)         | Done |
+| 5 | HealthKit adapter                             | Done, not run on a device |
+| 6 | Health Connect adapter                        | Done, not run on a device |
+| 7 | Settings UI and permission flow               | Done |
 
 ## 9. Open questions
 
@@ -84,3 +84,40 @@ Source: `CLAUDE.md` and `CONTEXT.md` (sections 3, 4, 6, 7, 8, 9, 14, 15).
   evaluate maintenance and compatibility first.
 - Minimum OS versions: iOS and Android API level are unconfirmed.
 - Is weight import in scope?
+
+## 10. Implemented so far
+
+- **Libraries:** `@kingstinct/react-native-healthkit` (iOS) and `react-native-health-connect` (Android), with
+  `react-native-nitro-modules`. Both are read-only and are loaded the first time they are used, so the rest of the app
+  never imports them. The app talks to a small `HealthProvider` interface; a no-op provider covers devices with neither.
+- **What is read:** steps and sleep only. The Android manifest asks for the two matching read permissions, the iOS
+  Info.plist has a read usage description (no write description, since nothing is written), and the HealthKit
+  entitlement is set up. Android's minimum SDK is raised from 24 to 26, which Health Connect requires.
+- **Steps:** daily totals computed by the store itself, so the same steps from two apps are not counted twice.
+- **Sleep:** asleep stretches from all sources are merged, a gap of three hours or more starts a new night, and a night
+  belongs to the day you woke up. Only nights the sleep log accepts (15 to 1,440 minutes) are kept.
+- **Import:** unique on source and external id, so running it twice changes nothing. A day with a manual steps total, or
+  a manually logged sleep session, is skipped, so edits are never overwritten. The last sync time is saved only after a
+  full success, so a failed run retries the same days.
+- **When it runs:** after connecting (last 30 days), when the app opens and when it returns to the foreground (at most
+  once an hour, from the last sync day), and with "Sync now". No background sync.
+- **Settings, Health data:** an explanation of what is read and why before the permission dialog, connect, disconnect,
+  last sync time, a calm note if permission is denied, and a plain message if the store is unavailable.
+- **Onboarding:** the optional third screen can connect it, only when tapped.
+- Disconnecting stops imports and keeps what was imported. Delete all data clears the connection and the last sync time.
+
+## 11. Remaining work
+
+- **Never run on a device:** HealthKit and Health Connect need a real build. The iOS project edits (entitlements file,
+  Info.plist) and the Android manifest were made by hand and could not be compiled here. The HealthKit capability must
+  also be enabled for the app id in the Apple developer account, and testing needs a device with Health data.
+- **Release paperwork:** Google Play's Health apps declaration and Health Connect permission rationale, and Apple's
+  App Review notes for HealthKit.
+- **Data refresh:** Home and History pick up imported data the next time they are shown; a sync that finishes while Home
+  is open does not repaint it yet.
+- **Weight:** optional import is not built (the breakdown marks it optional).
+- **Edge cases not covered:** switching from one store to the other on the same account, a sleep night longer than 24
+  hours, and daylight saving shifts inside a night.
+- **Stale rows:** if the user deletes the manual steps total for a day, the next sync imports that day again.
+- **Tests:** none written on request. Needed: sleep merging and splitting, invalid sample filtering, sync ranges and the
+  hourly throttle, idempotent import, skipping edited days, permission denied, and unavailable store.

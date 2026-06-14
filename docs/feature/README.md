@@ -15,8 +15,8 @@ and states, edge cases, accessibility and privacy, tests, build order and status
 | History and Day Detail                   | [history](history/breakdown.md)            | In progress |
 | Reminders                                | [reminders](reminders/breakdown.md)        | In progress |
 | Settings, export and delete              | [settings](settings/breakdown.md)          | Not started |
-| Onboarding                               | [onboarding](onboarding/breakdown.md)      | Not started |
-| Health sync (HealthKit, Health Connect)  | [health-sync](health-sync/breakdown.md)    | Not started |
+| Onboarding                               | [onboarding](onboarding/breakdown.md)      | Done except open questions |
+| Health sync (HealthKit, Health Connect)  | [health-sync](health-sync/breakdown.md)    | In progress |
 
 Status reflects the breakdowns only; the water log note about `feature/water-log` is from that branch's own document.
 Items in "Open questions" are unconfirmed and must be settled with the owner before building.

@@ -12,4 +12,4 @@ export {
   parseDurationInput,
   toDurationInputTexts,
 } from './services/sleepFormat';
-export { validateSleepGoal } from './services/sleepService';
+export { validateSleep, validateSleepGoal } from './services/sleepService';

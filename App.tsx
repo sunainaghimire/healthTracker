@@ -1,5 +1,6 @@
 import { StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { HealthSyncRunner } from './src/features/health-sync';
 import { OnboardingGate } from './src/features/onboarding';
 import { AppTabs } from './src/navigation/AppTabs';
 import { DatabaseGate } from './src/screens/DatabaseGate';
@@ -16,6 +17,7 @@ function App() {
       <DatabaseGate>
         <ThemedStatusBar />
         <OnboardingGate>
+          <HealthSyncRunner />
           <AppTabs />
         </OnboardingGate>
       </DatabaseGate>

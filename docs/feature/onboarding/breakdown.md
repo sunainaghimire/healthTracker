@@ -63,7 +63,7 @@ Source: `CLAUDE.md` and `CONTEXT.md` (sections 1, 3, 6, 7, 9, 10, 11, 12).
 |---|--------------------------------------|-------------|
 | 1 | Flag persistence and route gate      | Done (saved in the `settings` table; gate wraps the tabs) |
 | 2 | Step screens (purpose, privacy)      | Done |
-| 3 | Permissions step                     | Depends on `reminders` and `health-sync` |
+| 3 | Permissions step                     | Done (notifications and health data, each only when tapped) |
 | 4 | Empty-state hints on Home            | Already present on the water and steps cards |
 
 ## 9. Open questions
@@ -92,3 +92,9 @@ Source: `CLAUDE.md` and `CONTEXT.md` (sections 1, 3, 6, 7, 9, 10, 11, 12).
 - **Existing users:** anyone with data but no saved flag sees the walkthrough once.
 - **Tests:** none written on request. Needed: skip and finish paths set the flag, the disclaimer is shown, delete-all
   brings the walkthrough back, and the Maestro first-launch flow.
+
+## 12. Permissions step (added)
+
+The third and last screen is built: notifications and health data, each explained first and each asked for only when its
+button is tapped, with a calm note if refused. Skipping both lands on Home. Onboarding is now the three screens the
+product allows. Still open: unit choice during onboarding, approved copy and illustrations, and an age gate.

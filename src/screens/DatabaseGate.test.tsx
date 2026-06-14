@@ -1,6 +1,7 @@
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import { Text } from 'react-native';
 import { createInMemoryWaterRepository } from '../features/entries/testing/inMemoryWaterRepository';
+import { createInMemoryHealthSyncRepository } from '../features/health-sync/testing/inMemoryHealthSyncRepository';
 import { createInMemoryMoodRepository } from '../features/mood/testing/inMemoryMoodRepository';
 import { createInMemorySleepRepository } from '../features/sleep/testing/inMemorySleepRepository';
 import { createInMemoryWeightRepository } from '../features/weight/testing/inMemoryWeightRepository';
@@ -17,6 +18,7 @@ function createRepositories(): Repositories {
     weight: createInMemoryWeightRepository(),
     sleep: createInMemorySleepRepository(),
     mood: createInMemoryMoodRepository(),
+    healthSync: createInMemoryHealthSyncRepository(),
     settings: createInMemorySettingsRepository(),
   };
 }

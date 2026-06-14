@@ -1,7 +1,4 @@
-export type OnboardingStepId = 'purpose' | 'privacy';
+export type OnboardingStepId = 'purpose' | 'privacy' | 'permissions';
 
-/**
- * The walkthrough screens, in order (three at most). The optional permissions step comes
- * later, once `reminders` and `health-sync` can ask for them.
- */
-export const ONBOARDING_STEPS: readonly OnboardingStepId[] = ['purpose', 'privacy'];
+/** The walkthrough screens, in order. Three is the most the product allows, and every one can be skipped. */
+export const ONBOARDING_STEPS: readonly OnboardingStepId[] = ['purpose', 'privacy', 'permissions'];
