@@ -1,36 +1,96 @@
-# Maestro flow: a short tour of the water log, recorded to video by the iOS workflow.
-# It matches buttons by their accessibility labels with patterns, so it works whether the
-# simulator's region makes the app show millilitres or fluid ounces.
+# Maestro tour of the app's main features, recorded by the iOS screenshots workflow.
+# Dynamic water and weight labels use patterns to handle device units and locale formatting.
 #
-# Run it yourself with a simulator booted and the app installed:
+# Run with a simulator booted and the app installed:
 #   maestro test e2e/water-log-walkthrough.yaml
 #
-# The app id comes from the Xcode project (org.reactjs.native.example.<product name>).
-# Update it here if the bundle identifier changes.
+# HealthKit authorization and notification permission prompts are intentionally skipped; they
+# depend on simulator state and are covered by native/manual verification.
 appId: org.reactjs.native.example.healthTracker
 ---
-# Start from a clean install so the numbers are predictable.
 - launchApp:
     clearState: true
+
+# Finish the three-screen introduction on a clean install.
+- extendedWaitUntil:
+    visible: "Welcome to HealthTracker"
+    timeout: 30000
+- tapOn: "Next"
+- tapOn: "Next"
+- tapOn: "Get started"
 - extendedWaitUntil:
     visible: "Today"
     timeout: 30000
 
-# Quick-add twice, then undo the last one.
-- tapOn: "Add [0-9.]+ .+ of water"
+# Water: quick add, undo, then save a custom amount.
+- tapOn: "Add [0-9.,]+ .+ of water"
 - extendedWaitUntil:
     visible: "Undo.*"
     timeout: 5000
-- tapOn: "Add [0-9.]+ .+ of water"
-- tapOn: "Undo.*"
-
-# Add a custom amount (10 is valid in both millilitres and fluid ounces).
+- tapOn: "Add [0-9.,]+ .+ of water"
+- tapOn: "Undo last water entry"
 - tapOn: "Add a custom amount of water"
 - tapOn: "Amount in .*"
 - inputText: "10"
+- hideKeyboard
+- tapOn: "Save"
+- tapOn: "Edit daily water goal"
+- hideKeyboard
 - tapOn: "Save"
 
-# Tour the History tab, open today's entries, then go back and switch to 30 days.
+# Steps: log today's total.
+- scrollUntilVisible:
+    element: "Log today's steps"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Log today's steps"
+- tapOn: "Steps today"
+- inputText: "8000"
+- hideKeyboard
+- tapOn: "Save"
+- tapOn: "Edit daily steps goal"
+- hideKeyboard
+- tapOn: "Save"
+
+# Sleep: log a session.
+- scrollUntilVisible:
+    element: "Log today's sleep"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Log today's sleep"
+- tapOn: "Hours slept"
+- inputText: "7"
+- tapOn: "Minutes slept"
+- inputText: "30"
+- hideKeyboard
+- tapOn: "Save"
+- tapOn: "Edit daily sleep goal"
+- hideKeyboard
+- tapOn: "Save"
+
+# Weight: log a reading in the device's current unit system.
+- scrollUntilVisible:
+    element: "Log a new weight"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Log a new weight"
+- tapOn: "Weight in .*"
+- inputText: "68.5"
+- hideKeyboard
+- tapOn: "Save"
+
+# Mood: choose a rating and save a private note.
+- scrollUntilVisible:
+    element: "Mood today"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Good, 4 of 5"
+- tapOn: "Note (optional)"
+- inputText: "Feeling good"
+- hideKeyboard
+- tapOn: "Save note"
+
+# History: open today's water entries, then inspect each metric and both date ranges.
 - tapOn: "History.*"
 - extendedWaitUntil:
     visible: "Last 7 days"
@@ -39,7 +99,66 @@ appId: org.reactjs.native.example.healthTracker
 - assertVisible: "Total: .*"
 - tapOn: "Back to history"
 - tapOn: "Last 30 days"
+- tapOn: "Steps"
+- assertVisible: "Steps for the last 30 days.*"
+- tapOn: "Sleep"
+- assertVisible: "Sleep for the last 30 days.*"
+- tapOn: "Weight"
+- assertVisible: "Weight for the last 30 days.*"
+- tapOn: "Mood"
+- assertVisible: "Mood for the last 30 days.*"
+- tapOn: "Water"
+- tapOn: "Last 7 days"
 
-# Return to Home.
+# Settings: inspect goals, health sync and reminders; exercise units and theme controls.
+- tapOn: "Settings.*"
+- extendedWaitUntil:
+    visible: "Daily goals"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "Use fluid ounces (fl oz)"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Use fluid ounces (fl oz)"
+- tapOn: "Use fluid ounces (fl oz)"
+- scrollUntilVisible:
+    element: "Health data"
+    direction: DOWN
+    timeout: 15000
+- assertVisible: "Health data"
+- scrollUntilVisible:
+    element: "Water reminder"
+    direction: DOWN
+    timeout: 15000
+- assertVisible: "Water reminder"
+- scrollUntilVisible:
+    element: "Weigh-in reminder"
+    direction: DOWN
+    timeout: 15000
+- assertVisible: "Weigh-in reminder"
+- scrollUntilVisible:
+    element: "Bedtime reminder"
+    direction: DOWN
+    timeout: 15000
+- assertVisible: "Bedtime reminder"
+- scrollUntilVisible:
+    element: "Dark"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Dark"
+- tapOn: "Light"
+
+# Verify the delete confirmation can be opened and dismissed without deleting data.
+- scrollUntilVisible:
+    element: "Delete all data"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    text: "Delete all data"
+    index: 1
+- assertVisible: "Delete all data?"
+- tapOn: "Cancel"
+
+# Return to Home for the end of the walkthrough.
 - tapOn: "Home.*"
 - assertVisible: "Today"
