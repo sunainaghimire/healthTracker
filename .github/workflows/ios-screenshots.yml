@@ -66,6 +66,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Expo SDK 58's Swift packages require Swift tools 6.2; select a matching Xcode explicitly.
+      - name: Select Xcode 26.2 (Swift 6.2)
+        run: sudo xcode-select --switch /Applications/Xcode_26.2.app/Contents/Developer
+
+      - name: Verify Xcode and Swift versions
+        run: |
+          xcodebuild -version
+          swift --version
+          swift --version | grep -E 'Swift version 6\.2'
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -79,6 +89,12 @@ jobs:
 
       - name: Install JavaScript dependencies
         run: npm ci
+
+      - name: Clear stale native build state
+        run: |
+          rm -rf "$DERIVED_DATA" ios/Pods \
+            "$HOME/Library/Developer/Xcode/DerivedData" \
+            "$HOME/Library/Developer/Xcode/SourcePackages"
 
       - name: Install CocoaPods dependencies
         working-directory: ios
