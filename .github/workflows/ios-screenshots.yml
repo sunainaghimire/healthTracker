@@ -61,7 +61,7 @@ jobs:
   screenshots:
     needs: gate
     if: needs.gate.outputs.enabled == 'true'
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
